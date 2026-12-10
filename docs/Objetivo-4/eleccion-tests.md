@@ -6,29 +6,20 @@ Ningún issue de la HU001 se cierra sin un test que lo compruebe. Para eso neces
 * **Agrupar los casos de cada issue:** preparar sus datos (plantilla y cuadrante) en cada test.
 * **Ejecutarlos con una sola orden:** igual en mi máquina, en el contenedor y en la CI.
 
-## Niveles
-
-Son tres niveles distintos y se eligen por separado:
-
-- **Biblioteca de aserciones:** compara el valor obtenido con el esperado y, si no coincide, da un mensaje y marca el test como fallido.
-- **Framework de test:** organiza los tests y subtests, y prepara o limpia datos antes y después de cada uno.
-- **Herramienta CLI:** encuentra los tests, los ejecuta y da el resultado.
-
-Las opciones las he buscado en la sección Testing de [awesome-go](https://github.com/avelino/awesome-go#testing) y en [pkg.go.dev](https://pkg.go.dev). De cada candidata he mirado su `go.mod` para ver las dependencias directas y la fecha de su último commit.
+Las opciones las he buscado en la sección Testing de [awesome-go](https://github.com/avelino/awesome-go#testing) y en [pkg.go.dev](https://pkg.go.dev). De cada candidata he mirado su go.mod para ver las dependencias directas y la fecha de su último commit.
 
 ## Framework y CLI
 
 ### Criterios
 
-1. **Sin escribir en el directorio del código fuente:** o, si escribe algo, que la ruta se pueda configurar, porque en el contenedor (objetivo 5) ese directorio será de solo lectura.
-2. **Sin instalaciones:** no hace falta instalar nada aparte de Go y el gestor de tareas para ejecutarlo en el contenedor y en la CI.
-3. **Pocas dependencias:** cada dependencia directa se descarga con just install en cada construcción del contenedor y en cada ejecución de la CI, y es código de terceros que hay que mantener actualizado. Descarto las opciones que arrastran otro framework.
+1. **Sin instalaciones:** no hace falta instalar nada aparte de Go y el gestor de tareas para ejecutarlo en el contenedor y en la CI.
+2. **Pocas dependencias:** cada dependencia directa se descarga con just install en cada construcción del contenedor y en cada ejecución de la CI, y es código de terceros que hay que mantener actualizado. Las opciones que arrastran otro framework no se aceptan
 
 ### Opciones
 
-- **[`testing`](https://pkg.go.dev/testing) + `go test`** (framework y CLI): vienen con Go, así que no añaden dependencias ni hay que instalar nada. testing tiene subtests, preparación y limpieza y ejecución en paralelo. go test guarda la caché de compilación y de resultados en GOCACHE y los módulos descargados en GOMODCACHE, y las dos rutas se configuran con variables de entorno. No modifica go.mod ni go.sum: go.sum solo cambia al añadir una dependencia con go get, y eso se hace en desarrollo. Cumple los tres criterios.
-- **[Ginkgo](https://github.com/onsi/ginkgo) v2.34.0** (framework BDD con CLI opcional): sus tests también se ejecutan con go test, así que no obliga a instalar nada, pero añade unas diez dependencias directas. No cumple el criterio 3.
-- **[gotestsum](https://github.com/gotestyourself/gotestsum) v1.13.0** (solo CLI): formatea la salida de go test. Hay que instalarlo en el contenedor y en la CI, así que no cumple el criterio 2, y lo que aporta no resuelve ningún problema de la HU001.
+- **[testing](https://pkg.go.dev/testing) + go test** (framework y CLI): vienen con Go, así que no añaden dependencias ni hay que instalar nada. testing tiene subtests, preparación y limpieza y ejecución en paralelo. Cumple los dos criterios.
+- **[Ginkgo](https://github.com/onsi/ginkgo) v2.34.0** (framework BDD con CLI opcional): sus tests también se ejecutan con go test, así que no obliga a instalar nada, pero añade unas diez dependencias directas. No cumple el criterio 2.
+- **[gotestsum](https://github.com/gotestyourself/gotestsum) v1.13.0** (solo CLI): formatea la salida de go test. Hay que instalarlo en el contenedor y en la CI, así que no cumple el criterio 1, y lo que aporta no resuelve ningún problema de la HU001.
 
 ### Elección
 
@@ -38,12 +29,10 @@ testing como framework y go test como CLI, mediante la tarea just test. Es la ú
 
 ### Criterios
 
-Fijados antes de mirar las opciones:
-
-1. **Pocas dependencias:** por el mismo motivo que en el framework, descarto las que arrastran otro framework, y entre las demás prefiero las que añaden menos.
+1. **Pocas dependencias:** por el mismo motivo que en el framework, se descarta las que arrastran otro framework, y entre las demás prefiero las que añaden menos.
 2. **Mensaje de fallo:** si dos listas no coinciden, el mensaje muestra la diferencia sin escribirla a mano.
 3. **Tipos:** comparar valores de tipos distintos es un error de compilación, no un fallo al ejecutar.
-4. **Complejidad ciclomática mínima en los tests:** las comprobaciones no añaden ramas al test.
+4. **Complejidad ciclomática mínima en los tests:** las comprobaciones no añaden ramas al test (funciona para descartar la comparación a mano).
 5. **Mantenida:** algún cambio en los dos últimos años.
 
 ### Opciones
