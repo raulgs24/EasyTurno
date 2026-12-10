@@ -8,7 +8,7 @@ import (
 )
 
 func TestDescripcion(t *testing.T) {
-	lucia := &Trabajador{nombre: "Lucía"}
+	lucia := nuevoTrabajador(t, "Lucía", 20, []Puesto{PuestoHorno})
 	viernesNoche := Turno{dia: time.Friday, franja: FranjaNoche}
 	sabadoDia := Turno{dia: time.Saturday, franja: FranjaDia}
 
