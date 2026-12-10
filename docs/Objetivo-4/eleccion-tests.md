@@ -77,4 +77,4 @@ alecthomas/assert, porque es la única que cumple los cinco criterios.
 - **Self-validating:** cada test termina en una aserción de alecthomas/assert y pasa o falla sin tener que mirar la salida. Los tests no tienen if ni for, así que su complejidad ciclomática es 1.
 - **Timely:** cada test se escribió antes que su código. Primero fallaba porque la función no existía, y después se escribió el código hasta que pasó. Cada issue se resuelve con el commit que incluye su test.
 
-Los errores también se testean, en Go no hay excepciones, se devuelven errores. Al crear un trabajador sin horas de contrato o sin puestos, el test comprueba con assert.IsError que se devuelve el error correspondiente.
+Los errores también se testean: en Go no hay excepciones, se devuelven errores. Al crear un trabajador sin horas de contrato o sin puestos, NewTrabajador devuelve un TrabajadorInvalidoError con el nombre del trabajador y el motivo. El test comprueba con assert.Equal que el error es exactamente ese, y con assert.EqualError que el mensaje dice qué trabajador falla y por qué.
