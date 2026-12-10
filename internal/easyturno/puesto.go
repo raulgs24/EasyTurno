@@ -1,5 +1,7 @@
 package easyturno
 
+import "slices"
+
 type Puesto string
 
 const (
@@ -10,3 +12,7 @@ const (
 )
 
 var puestosDelLocal = []Puesto{PuestoCocinero, PuestoRepartidor, PuestoHorno, PuestoTelefono}
+
+func posicionDelPuesto(puesto Puesto) int {
+	return slices.Index(puestosDelLocal, puesto)
+}

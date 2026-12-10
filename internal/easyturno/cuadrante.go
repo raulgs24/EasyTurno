@@ -2,7 +2,6 @@ package easyturno
 
 import (
 	"cmp"
-	"iter"
 	"maps"
 	"slices"
 )
@@ -28,7 +27,6 @@ type TrabajadorConExcesoDeHoras struct {
 	horasAsignadas uint
 	horasContrato  uint
 }
-
 
 func (c Cuadrante) Revisar(demanda Demanda) []Fallo {
 	return slices.Concat(
@@ -92,12 +90,12 @@ func (c Cuadrante) PuestosSinHabilidad() []PuestoSinHabilidad {
 }
 
 func (c Cuadrante) trabajadoresDelTurno(turno Turno) []*Trabajador {
-	return ordenadosPorNombre(maps.Keys(c.asignaciones[turno]))
-}
-
-func ordenadosPorNombre(trabajadores iter.Seq[*Trabajador]) []*Trabajador {
-	return slices.SortedFunc(trabajadores, func(a, b *Trabajador) int {
-		return cmp.Compare(a.nombre, b.nombre)
+	asignaciones := c.asignaciones[turno]
+	return slices.SortedFunc(maps.Keys(asignaciones), func(a, b *Trabajador) int {
+		return cmp.Or(
+			cmp.Compare(a.nombre, b.nombre),
+			cmp.Compare(posicionDelPuesto(asignaciones[a]), posicionDelPuesto(asignaciones[b])),
+		)
 	})
 }
 
@@ -123,13 +121,11 @@ func (c Cuadrante) TrabajadoresNoDisponibles() []TrabajadorNoDisponible {
 	return noDisponibles
 }
 
-
 type TrabajadorSinDescanso struct {
 	trabajador   *Trabajador
 	noche        Turno
 	diaSiguiente Turno
 }
-
 
 func (c Cuadrante) TrabajadoresSinDescanso() []TrabajadorSinDescanso {
 	var sinDescanso []TrabajadorSinDescanso
@@ -149,12 +145,11 @@ func (c Cuadrante) TrabajadoresSinDescanso() []TrabajadorSinDescanso {
 	return sinDescanso
 }
 
-
 func (c Cuadrante) TrabajadoresConExcesoDeHoras() []TrabajadorConExcesoDeHoras {
 	var conExceso []TrabajadorConExcesoDeHoras
 	turnos := c.turnosPorTrabajador()
-	for _, trabajador := range ordenadosPorNombre(maps.Keys(turnos)) {
-		horas := turnos[trabajador] * horasPorTurno
+	for trabajador, turnosAsignados := range turnos {
+		horas := turnosAsignados * horasPorTurno
 		if horas > trabajador.horasMaximasSemanales {
 			conExceso = append(conExceso, TrabajadorConExcesoDeHoras{
 				trabajador:     trabajador,
@@ -163,6 +158,13 @@ func (c Cuadrante) TrabajadoresConExcesoDeHoras() []TrabajadorConExcesoDeHoras {
 			})
 		}
 	}
+	slices.SortFunc(conExceso, func(a, b TrabajadorConExcesoDeHoras) int {
+		return cmp.Or(
+			cmp.Compare(a.trabajador.nombre, b.trabajador.nombre),
+			cmp.Compare(a.horasAsignadas, b.horasAsignadas),
+			cmp.Compare(a.horasContrato, b.horasContrato),
+		)
+	})
 	return conExceso
 }
 
