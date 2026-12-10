@@ -20,6 +20,12 @@ func TestNewTrabajador(t *testing.T) {
 		assert.IsError(t, err, ErrSinPuestos)
 	})
 
+	t.Run("el error indica qué trabajador no se ha podido crear", func(t *testing.T) {
+		_, err := NewTrabajador("Pedro", 0, []Puesto{PuestoRepartidor}, nil)
+
+		assert.EqualError(t, err, "Pedro: el trabajador no tiene horas de contrato")
+	})
+
 	t.Run("con horas y al menos un puesto se crea sin error", func(t *testing.T) {
 		_, err := NewTrabajador("Lucía", 20, []Puesto{PuestoHorno}, nil)
 

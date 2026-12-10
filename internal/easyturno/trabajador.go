@@ -1,6 +1,9 @@
 package easyturno
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 var (
 	ErrSinHorasContrato = errors.New("el trabajador no tiene horas de contrato")
@@ -16,10 +19,10 @@ type Trabajador struct {
 
 func NewTrabajador(nombre string, horasMaximasSemanales uint, habilidades []Puesto, indisponibilidad []Turno) (*Trabajador, error) {
 	if horasMaximasSemanales == 0 {
-		return nil, ErrSinHorasContrato
+		return nil, fmt.Errorf("%s: %w", nombre, ErrSinHorasContrato)
 	}
 	if len(habilidades) == 0 {
-		return nil, ErrSinPuestos
+		return nil, fmt.Errorf("%s: %w", nombre, ErrSinPuestos)
 	}
 
 	trabajador := &Trabajador{
