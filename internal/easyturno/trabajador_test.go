@@ -11,19 +11,19 @@ func TestNewTrabajador(t *testing.T) {
 	t.Run("sin horas de contrato no se puede crear", func(t *testing.T) {
 		_, err := NewTrabajador("Pedro", 0, []Puesto{PuestoRepartidor}, nil)
 
-		assert.IsError(t, err, ErrSinHorasContrato)
+		assert.Equal[error](t, &TrabajadorInvalidoError{Nombre: "Pedro", Motivo: MotivoSinHorasContrato}, err)
 	})
 
 	t.Run("sin ningún puesto que sepa ocupar no se puede crear", func(t *testing.T) {
 		_, err := NewTrabajador("Pedro", 20, nil, nil)
 
-		assert.IsError(t, err, ErrSinPuestos)
+		assert.Equal[error](t, &TrabajadorInvalidoError{Nombre: "Pedro", Motivo: MotivoSinPuestos}, err)
 	})
 
-	t.Run("el error indica qué trabajador no se ha podido crear", func(t *testing.T) {
+	t.Run("el mensaje de error dice qué trabajador es y por qué no se puede crear", func(t *testing.T) {
 		_, err := NewTrabajador("Pedro", 0, []Puesto{PuestoRepartidor}, nil)
 
-		assert.EqualError(t, err, "Pedro: el trabajador no tiene horas de contrato")
+		assert.EqualError(t, err, "Pedro no tiene horas de contrato")
 	})
 
 	t.Run("con horas y al menos un puesto se crea sin error", func(t *testing.T) {

@@ -1,14 +1,22 @@
 package easyturno
 
-import (
-	"errors"
-	"fmt"
+import "fmt"
+
+type Motivo string
+
+const (
+	MotivoSinHorasContrato Motivo = "no tiene horas de contrato"
+	MotivoSinPuestos       Motivo = "no sabe ocupar ningún puesto"
 )
 
-var (
-	ErrSinHorasContrato = errors.New("el trabajador no tiene horas de contrato")
-	ErrSinPuestos       = errors.New("el trabajador no sabe ocupar ningún puesto")
-)
+type TrabajadorInvalidoError struct {
+	Nombre string
+	Motivo Motivo
+}
+
+func (e *TrabajadorInvalidoError) Error() string {
+	return fmt.Sprintf("%s %s", e.Nombre, e.Motivo)
+}
 
 type Trabajador struct {
 	nombre                string
@@ -19,10 +27,10 @@ type Trabajador struct {
 
 func NewTrabajador(nombre string, horasMaximasSemanales uint, habilidades []Puesto, indisponibilidad []Turno) (*Trabajador, error) {
 	if horasMaximasSemanales == 0 {
-		return nil, fmt.Errorf("%s: %w", nombre, ErrSinHorasContrato)
+		return nil, &TrabajadorInvalidoError{Nombre: nombre, Motivo: MotivoSinHorasContrato}
 	}
 	if len(habilidades) == 0 {
-		return nil, fmt.Errorf("%s: %w", nombre, ErrSinPuestos)
+		return nil, &TrabajadorInvalidoError{Nombre: nombre, Motivo: MotivoSinPuestos}
 	}
 
 	trabajador := &Trabajador{
