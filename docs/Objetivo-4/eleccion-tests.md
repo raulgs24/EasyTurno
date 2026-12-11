@@ -1,0 +1,69 @@
+# Elección de herramientas de test
+
+Ningún issue de la HU001 se cierra sin un test que lo compruebe. Para eso necesito:
+
+* **Escribir comprobaciones:** que comparen lo que devuelve el código con lo esperado; muchas veces, listas de fallos del cuadrante.
+* **Agrupar los casos de cada issue:** preparar sus datos (plantilla y cuadrante) en cada test.
+* **Ejecutarlos con una sola orden:** igual en mi máquina, en el contenedor y en la CI.
+
+Las opciones las he buscado en la sección Testing de [awesome-go](https://github.com/avelino/awesome-go#testing) y en [pkg.go.dev](https://pkg.go.dev). De cada candidata he mirado su go.mod para ver las dependencias directas y la fecha de su último commit.
+
+## Framework y CLI
+
+### Criterios
+
+1. **No escribir en el directorio de los fuentes**: en el objetivo 5 los tests se ejecutarán en un contenedor donde no habrá permiso de escritura.
+2. **Los casos de un issue se escriben como subtests dentro de una función de test**: cada issue tiene varios casos con sus propios datos, y quiero escribirlos uno detrás de otro en el fichero.
+
+### Opciones
+
+- **[testing](https://pkg.go.dev/testing) + go test** (framework y CLI): vienen con Go. go test compila en un directorio temporal y guarda su caché en GOCACHE. Cada caso es un t.Run con su nombre dentro de la función. Cumple ambos criterios
+- **[Ginkgo](https://github.com/onsi/ginkgo) v2.34.0** (framework BDD con CLI opcional): sus tests también se ejecutan con go test, por lo que cumple el primer criterio. Para el 2, cada paquete necesita una funcion Test que llame a RunSpecs y los casos se escriben con Describe e It en lugar de t.Run, por lo que no cumple el criterio 2.
+- **[gotestsum](https://github.com/gotestyourself/gotestsum) v1.13.0** (solo CLI): ejecuta go test por debajo y cambia el formato de salida, solo escribe un fichero si se le pide, por lo que cumple el criterio 1. El criterio 2 no le afecta porque no es un framework, los tests siguen escritos con tessting
+
+### Elección
+
+testing como framework y go test como CLI, mediante la tarea just test. gotestsum cumple lo mismo que go test, pero no lo sustituye, lo necesita por debajo y solo cambia como se muestra la salida
+
+## Biblioteca de aserciones
+
+### Criterios
+
+
+1. **Mensaje de fallo:** si dos listas no coinciden, el mensaje muestra la diferencia sin escribirla a mano.
+2. **Tipos:** comparar valores de tipos distintos es un error de compilación, no un fallo al ejecutar.
+3. **Complejidad ciclomática mínima en los tests:** las comprobaciones no añaden ramas al test (funciona para descartar la comparación a mano).
+4. **Mantenida:** algún cambio en los dos últimos años.
+
+### Opciones
+
+testing no tiene aserciones: se compara a mano con if y t.Errorf.
+
+- **Sin biblioteca** (`if` + `t.Errorf`): con slices.Equal, los tipos distintos se detectan al compilar. No cumple el criterio 1, porque cada mensaje de fallo se escribe a mano y no muestra la diferencia entre las listas, ni el 3, porque cada comprobación es un if.
+- **[testify](https://github.com/stretchr/testify) v1.12.1**: muestra la diferencia y se mantiene (último cambio en septiembre de 2026). No cumple el criterio 2: compara valores interface{}, así que un error de tipo solo aparece al ejecutar.
+- **[gotest.tools](https://github.com/gotestyourself/gotest.tools) v3.5.2**: muestra la diferencia con go-cmp y se mantiene (septiembre de 2026). No cumple el criterio 2, por el mismo motivo que testify.
+- **[Gomega](https://github.com/onsi/gomega) v1.44.0**: pensada para Ginkgo. No comprueba los tipos al compilar. No cumple el criterio 2.
+- **[matryer/is](https://github.com/matryer/is) v1.4.1**: no muestra la diferencia, no comprueba los tipos y su último cambio es de mayo de 2023. No cumple los criterios 1, 2 y 4.
+- **[alecthomas/assert](https://github.com/alecthomas/assert) v2.11.0**: muestra la diferencia y, al ser genérica, comparar tipos distintos no compila. Su último cambio es de octubre de 2025. Cumple los cuatro criterios.
+
+El mismo test, roto a propósito (el sábado se espera un hueco en el horno y se obtiene en el teléfono), con las tres finalistas:
+
+![Mensajes de fallo de las tres finalistas](../img/Objetivo-4/mensajes-fallo.png)
+
+- **Sin biblioteca:** imprime las dos listas completas, y hay que encontrar a mano qué elemento cambia.
+- **testify:** imprime las dos listas completas y después un Diff que señala Horno frente a Telefono, con los días como números (Dia: 6).
+- **alecthomas/assert:** muestra solo la parte que cambia, con el día por su nombre. Omite los campos con valor cero y, como el domingo es time.Weekday(0), ese elemento aparece sin Dia. Lo tengo en cuenta en los tests de turnos de domingo.
+
+### Elección
+
+alecthomas/assert, porque es la única que cumple los cuatro criterios.
+
+## Principios F.I.R.S.T.
+
+- **Fast:** los tests no leen ficheros ni usan la red; trabajan solo con estructuras en memoria. El paquete entero se ejecuta en milisegundos.
+- **Independent:** cada subtest crea su propio cuadrante, su demanda y sus trabajadores. No hay estado compartido entre tests ni importa el orden en que se ejecutan; lo único común son turnos, que son valores que no cambian.
+- **Repeatable:** no se usa la hora actual ni nada aleatorio. Los map de Go no tienen orden, así que los turnos, los puestos y los trabajadores se recorren siempre en el mismo. 
+- **Self-validating:** cada test termina en una aserción de alecthomas/assert y pasa o falla sin tener que mirar la salida. Los tests no tienen if ni for, así que su complejidad ciclomática es 1.
+- **Timely:** cada test se escribió antes que su código. Primero fallaba porque la función no existía, y después se escribió el código hasta que pasó. Cada issue de las reglas del cuadrante se resuelve con el commit que incluye su test.
+
+Los errores también se testean: en Go no hay excepciones, se devuelven errores. Al crear un trabajador sin horas de contrato o sin puestos, NewTrabajador devuelve un TrabajadorInvalidoError con el nombre del trabajador y el motivo. El test comprueba con assert.Equal que el error es exactamente ese, y con assert.EqualError que el mensaje dice qué trabajador falla y por qué.
