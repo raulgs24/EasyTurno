@@ -4,10 +4,35 @@ import (
 	"cmp"
 	"maps"
 	"slices"
+	"time"
 )
 
 type Cuadrante struct {
+	plazas       map[Turno]map[Puesto]uint
 	asignaciones map[Turno]map[*Trabajador]Puesto
+}
+
+func NewCuadrante() *Cuadrante {
+	return &Cuadrante{
+		plazas:       make(map[Turno]map[Puesto]uint),
+		asignaciones: make(map[Turno]map[*Trabajador]Puesto),
+	}
+}
+
+func (c *Cuadrante) Necesita(dia time.Weekday, franja Franja, puesto Puesto, personas uint) {
+	turno := Turno{dia: dia, franja: franja}
+	if c.plazas[turno] == nil {
+		c.plazas[turno] = make(map[Puesto]uint)
+	}
+	c.plazas[turno][puesto] = personas
+}
+
+func (c *Cuadrante) Asigna(dia time.Weekday, franja Franja, trabajador *Trabajador, puesto Puesto) {
+	turno := Turno{dia: dia, franja: franja}
+	if c.asignaciones[turno] == nil {
+		c.asignaciones[turno] = make(map[*Trabajador]Puesto)
+	}
+	c.asignaciones[turno][trabajador] = puesto
 }
 
 type PuestoSinCubrir struct {
@@ -28,9 +53,9 @@ type TrabajadorConExcesoDeHoras struct {
 	horasContrato  uint
 }
 
-func (c Cuadrante) Revisar(demanda Demanda) []Fallo {
+func (c *Cuadrante) Revisar() []Fallo {
 	return slices.Concat(
-		comoFallos(c.PuestosSinCubrir(demanda)),
+		comoFallos(c.PuestosSinCubrir()),
 		comoFallos(c.PuestosSinHabilidad()),
 		comoFallos(c.TrabajadoresNoDisponibles()),
 		comoFallos(c.TrabajadoresSinDescanso()),
@@ -46,12 +71,12 @@ func comoFallos[T Fallo](lista []T) []Fallo {
 	return fallos
 }
 
-func (c Cuadrante) PuestosSinCubrir(demanda Demanda) []PuestoSinCubrir {
+func (c *Cuadrante) PuestosSinCubrir() []PuestoSinCubrir {
 	var sinCubrir []PuestoSinCubrir
 	for _, turno := range turnosDeLaSemana() {
 		asignadas := c.personasPorPuesto(turno)
 		for _, puesto := range puestosDelLocal {
-			necesarias := demanda.plazas[turno][puesto]
+			necesarias := c.plazas[turno][puesto]
 			if asignadas[puesto] < necesarias {
 				sinCubrir = append(sinCubrir, PuestoSinCubrir{
 					turno:  turno,
@@ -64,7 +89,7 @@ func (c Cuadrante) PuestosSinCubrir(demanda Demanda) []PuestoSinCubrir {
 	return sinCubrir
 }
 
-func (c Cuadrante) personasPorPuesto(turno Turno) map[Puesto]uint {
+func (c *Cuadrante) personasPorPuesto(turno Turno) map[Puesto]uint {
 	personas := make(map[Puesto]uint)
 	for _, puesto := range c.asignaciones[turno] {
 		personas[puesto]++
@@ -72,7 +97,7 @@ func (c Cuadrante) personasPorPuesto(turno Turno) map[Puesto]uint {
 	return personas
 }
 
-func (c Cuadrante) PuestosSinHabilidad() []PuestoSinHabilidad {
+func (c *Cuadrante) PuestosSinHabilidad() []PuestoSinHabilidad {
 	var sinHabilidad []PuestoSinHabilidad
 	for _, turno := range turnosDeLaSemana() {
 		for _, trabajador := range c.trabajadoresDelTurno(turno) {
@@ -89,7 +114,7 @@ func (c Cuadrante) PuestosSinHabilidad() []PuestoSinHabilidad {
 	return sinHabilidad
 }
 
-func (c Cuadrante) trabajadoresDelTurno(turno Turno) []*Trabajador {
+func (c *Cuadrante) trabajadoresDelTurno(turno Turno) []*Trabajador {
 	asignaciones := c.asignaciones[turno]
 	return slices.SortedFunc(maps.Keys(asignaciones), func(a, b *Trabajador) int {
 		return cmp.Or(
@@ -105,7 +130,7 @@ type TrabajadorNoDisponible struct {
 	puesto     Puesto
 }
 
-func (c Cuadrante) TrabajadoresNoDisponibles() []TrabajadorNoDisponible {
+func (c *Cuadrante) TrabajadoresNoDisponibles() []TrabajadorNoDisponible {
 	var noDisponibles []TrabajadorNoDisponible
 	for _, turno := range turnosDeLaSemana() {
 		for _, trabajador := range c.trabajadoresDelTurno(turno) {
@@ -127,7 +152,7 @@ type TrabajadorSinDescanso struct {
 	diaSiguiente Turno
 }
 
-func (c Cuadrante) TrabajadoresSinDescanso() []TrabajadorSinDescanso {
+func (c *Cuadrante) TrabajadoresSinDescanso() []TrabajadorSinDescanso {
 	var sinDescanso []TrabajadorSinDescanso
 	for i := range len(diasDeLaSemana) - 1 {
 		noche := Turno{dia: diasDeLaSemana[i], franja: FranjaNoche}
@@ -145,7 +170,7 @@ func (c Cuadrante) TrabajadoresSinDescanso() []TrabajadorSinDescanso {
 	return sinDescanso
 }
 
-func (c Cuadrante) TrabajadoresConExcesoDeHoras() []TrabajadorConExcesoDeHoras {
+func (c *Cuadrante) TrabajadoresConExcesoDeHoras() []TrabajadorConExcesoDeHoras {
 	var conExceso []TrabajadorConExcesoDeHoras
 	turnos := c.turnosPorTrabajador()
 	for trabajador, turnosAsignados := range turnos {
@@ -168,7 +193,7 @@ func (c Cuadrante) TrabajadoresConExcesoDeHoras() []TrabajadorConExcesoDeHoras {
 	return conExceso
 }
 
-func (c Cuadrante) turnosPorTrabajador() map[*Trabajador]uint {
+func (c *Cuadrante) turnosPorTrabajador() map[*Trabajador]uint {
 	turnos := make(map[*Trabajador]uint)
 	for _, asignaciones := range c.asignaciones {
 		for trabajador := range asignaciones {
