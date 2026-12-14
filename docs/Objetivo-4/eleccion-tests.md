@@ -60,7 +60,22 @@ Tras ver estos datos, se puede ver que testing, goblin y GoConvey prácticamente
 
 Tras aplicar el criterio de desempate, opto por testing ya que es el único de los empatados que me dice que caso ha fallado
 
+## Herramienta de test
 
+Es el programa que se ejecuta desde la terminal para que los tests se pongan en marcha, busca los tests del proyecto, los compila, lo ejecuta e informa del resultado.
+
+### Requisito
+
+Las herramientas **deben funcionar sin permiso de escritura en los fuentes**, al lanzar los tests, la herramienta no puede modificar ni crear ficheros dentro del proyecto, lo considero requisito y no criterio puesto que no elijo entre las opciones según lo bien que lo hagan, esto se cumple o no. Es necesario para el Objetivo 5.
+
+Vamos a comprobar este requisito con las dos herramientas que tomamos en cuenta, ginkgo y go test.
+
+![Requisito de herramientas de test](../img/Objetivo-4/comprobacion-requisito.png)
+
+Se puede ver que Ginkgo no lo cumple, por lo que solo nos quedamos go test. Existen más herramientas, pero utilizan como base go test, por lo que también quedan descartadas ya que no son alternativas.
+
+### Elección
+Tras la criba del requisito, solo nos quedamos con una opción, go test.
 
 ## Principios F.I.R.S.T.
 
