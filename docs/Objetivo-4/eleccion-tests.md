@@ -36,6 +36,32 @@ alecthomas/assert y testify cumple ambos criterios, por tanto hay que emplear el
 
 Por tanto, tras evaluar los tres criterios anteriores, he decidido optar por alecthomas/assert ya que cumple los 2 criterios principales y desempata con testify con el criterio de desempate.
 
+## Framework
+Es lo que organiza los tests, decide como se escriben, como se agrupan y que se ejecuta antes o después de cada uno.
+
+### Criterio
+
+El criterio principal consiste en el **tiempo que tarda cada framework en ejecutar el mismo test**, buscando el Framework que tarde menos.
+Es importante ya que los tests se van a ejecutar cada vez que se lance just test, cuanto menos tarde, más a menudo los puedo lanzar sin que estorben.
+
+Si empatan, optaré por el que me especifique concretamente en que caso ha fallado.
+
+### Opciones
+Para que sea objetivo, se lanzará el mismo test en todos con una copia del proyecto por Framework y con hyperfine (todas con alecthomas/assert, para que solo cambie el Framework).
+
+Como opciones tendremos en cuenta testing, goblin, GoConvey y Ginkgo.
+
+Tras hacer la prueba con hyperfine se obtienen los siguientes resultados:
+![Hyperfine de los tiempos del framework](../img/Objetivo-4/tiempos-framework.png)
+
+Tras ver estos datos, se puede ver que testing, goblin y GoConvey prácticamente empatan así que toca aplicar el criterio de desempate.
+
+### Elección
+
+Tras aplicar el criterio de desempate, opto por testing ya que es el único de los empatados que me dice que caso ha fallado
+
+
+
 ## Principios F.I.R.S.T.
 
 - **Fast:** los tests no leen ficheros ni usan la red; trabajan solo con estructuras en memoria. El paquete entero se ejecuta en milisegundos.
