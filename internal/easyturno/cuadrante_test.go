@@ -18,73 +18,67 @@ func TestPuestosSinCubrir(t *testing.T) {
 	belen := nuevoTrabajador(t, "Belén", 20, []Puesto{PuestoTelefono})
 	salva := nuevoTrabajador(t, "Salva", 20, []Puesto{PuestoRepartidor})
 	ruben := nuevoTrabajador(t, "Rubén", 20, []Puesto{PuestoRepartidor})
-	lunesDia := Turno{dia: time.Monday, franja: FranjaDia}
-	lunesNoche := Turno{dia: time.Monday, franja: FranjaNoche}
-	sabadoNoche := Turno{dia: time.Saturday, franja: FranjaNoche}
-	domingoDia := Turno{dia: time.Sunday, franja: FranjaDia}
 
 	t.Run("el fin de semana hacen falta dos personas al teléfono y solo está Belén", func(t *testing.T) {
-		demanda := Demanda{plazas: map[Turno]map[Puesto]uint{sabadoNoche: {PuestoTelefono: 2}}}
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{sabadoNoche: {belen: PuestoTelefono}}}
+		cuadrante := NewCuadrante()
+		cuadrante.Necesita(time.Saturday, FranjaNoche, PuestoTelefono, 2)
+		cuadrante.Asigna(time.Saturday, FranjaNoche, belen, PuestoTelefono)
 
 		assert.Equal(t,
-			[]PuestoSinCubrir{{turno: sabadoNoche, puesto: PuestoTelefono, faltan: 1}},
-			cuadrante.PuestosSinCubrir(demanda))
+			[]PuestoSinCubrir{{turno: Turno{dia: time.Saturday, franja: FranjaNoche}, puesto: PuestoTelefono, faltan: 1}},
+			cuadrante.PuestosSinCubrir())
 	})
 
 	t.Run("más personas de las necesarias no es un puesto sin cubrir", func(t *testing.T) {
-		demanda := Demanda{plazas: map[Turno]map[Puesto]uint{sabadoNoche: {PuestoRepartidor: 1}}}
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{
-			sabadoNoche: {salva: PuestoRepartidor, ruben: PuestoRepartidor},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Necesita(time.Saturday, FranjaNoche, PuestoRepartidor, 1)
+		cuadrante.Asigna(time.Saturday, FranjaNoche, salva, PuestoRepartidor)
+		cuadrante.Asigna(time.Saturday, FranjaNoche, ruben, PuestoRepartidor)
 
-		assert.Zero(t, cuadrante.PuestosSinCubrir(demanda))
+		assert.Zero(t, cuadrante.PuestosSinCubrir())
 	})
 
 	t.Run("los huecos salen en el orden de los turnos y de los puestos", func(t *testing.T) {
-		demanda := Demanda{plazas: map[Turno]map[Puesto]uint{
-			domingoDia: {PuestoRepartidor: 1},
-			lunesNoche: {PuestoTelefono: 1},
-			lunesDia:   {PuestoHorno: 1, PuestoCocinero: 2},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Necesita(time.Sunday, FranjaDia, PuestoRepartidor, 1)
+		cuadrante.Necesita(time.Monday, FranjaNoche, PuestoTelefono, 1)
+		cuadrante.Necesita(time.Monday, FranjaDia, PuestoHorno, 1)
+		cuadrante.Necesita(time.Monday, FranjaDia, PuestoCocinero, 2)
 
 		assert.Equal(t,
 			[]PuestoSinCubrir{
-				{turno: lunesDia, puesto: PuestoCocinero, faltan: 2},
-				{turno: lunesDia, puesto: PuestoHorno, faltan: 1},
-				{turno: lunesNoche, puesto: PuestoTelefono, faltan: 1},
-				{turno: domingoDia, puesto: PuestoRepartidor, faltan: 1},
+				{turno: Turno{dia: time.Monday, franja: FranjaDia}, puesto: PuestoCocinero, faltan: 2},
+				{turno: Turno{dia: time.Monday, franja: FranjaDia}, puesto: PuestoHorno, faltan: 1},
+				{turno: Turno{dia: time.Monday, franja: FranjaNoche}, puesto: PuestoTelefono, faltan: 1},
+				{turno: Turno{dia: time.Sunday, franja: FranjaDia}, puesto: PuestoRepartidor, faltan: 1},
 			},
-			Cuadrante{}.PuestosSinCubrir(demanda))
+			cuadrante.PuestosSinCubrir())
 	})
 }
 
 func TestPuestosSinHabilidad(t *testing.T) {
 	sara := nuevoTrabajador(t, "Sara", 20, []Puesto{PuestoCocinero, PuestoHorno, PuestoTelefono})
 	salva := nuevoTrabajador(t, "Salva", 20, []Puesto{PuestoRepartidor})
-	viernesNoche := Turno{dia: time.Friday, franja: FranjaNoche}
-	sabadoDia := Turno{dia: time.Saturday, franja: FranjaDia}
 
 	t.Run("Sara sabe ocupar varios puestos y puede estar en cualquiera", func(t *testing.T) {
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{
-			viernesNoche: {sara: PuestoTelefono},
-			sabadoDia:    {sara: PuestoHorno},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Asigna(time.Friday, FranjaNoche, sara, PuestoTelefono)
+		cuadrante.Asigna(time.Saturday, FranjaDia, sara, PuestoHorno)
 
 		assert.Zero(t, cuadrante.PuestosSinHabilidad())
 	})
 
 	t.Run("los fallos salen en el orden de los turnos y, en cada turno, por nombre", func(t *testing.T) {
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{
-			sabadoDia:    {sara: PuestoRepartidor, salva: PuestoTelefono},
-			viernesNoche: {salva: PuestoCocinero},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Asigna(time.Saturday, FranjaDia, sara, PuestoRepartidor)
+		cuadrante.Asigna(time.Saturday, FranjaDia, salva, PuestoTelefono)
+		cuadrante.Asigna(time.Friday, FranjaNoche, salva, PuestoCocinero)
 
 		assert.Equal(t,
 			[]PuestoSinHabilidad{
-				{turno: viernesNoche, trabajador: salva, puesto: PuestoCocinero},
-				{turno: sabadoDia, trabajador: salva, puesto: PuestoTelefono},
-				{turno: sabadoDia, trabajador: sara, puesto: PuestoRepartidor},
+				{turno: Turno{dia: time.Friday, franja: FranjaNoche}, trabajador: salva, puesto: PuestoCocinero},
+				{turno: Turno{dia: time.Saturday, franja: FranjaDia}, trabajador: salva, puesto: PuestoTelefono},
+				{turno: Turno{dia: time.Saturday, franja: FranjaDia}, trabajador: sara, puesto: PuestoRepartidor},
 			},
 			cuadrante.PuestosSinHabilidad())
 	})
@@ -97,17 +91,18 @@ func TestTrabajadoresNoDisponibles(t *testing.T) {
 
 	t.Run("tener clase el lunes de día no le impide trabajar el lunes por la noche", func(t *testing.T) {
 		daniel := nuevoTrabajador(t, "Daniel", 20, []Puesto{PuestoCocinero}, lunesDia)
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{lunesNoche: {daniel: PuestoCocinero}}}
+		cuadrante := NewCuadrante()
+		cuadrante.Asigna(time.Monday, FranjaNoche, daniel, PuestoCocinero)
 
 		assert.Zero(t, cuadrante.TrabajadoresNoDisponibles())
 	})
 
 	t.Run("si no puede en todo el lunes falla de día y de noche", func(t *testing.T) {
 		daniel := nuevoTrabajador(t, "Daniel", 20, []Puesto{PuestoCocinero}, lunesDia, lunesNoche)
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{
-			lunesNoche: {daniel: PuestoCocinero},
-			lunesDia:   {daniel: PuestoCocinero, yeni: PuestoHorno},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Asigna(time.Monday, FranjaNoche, daniel, PuestoCocinero)
+		cuadrante.Asigna(time.Monday, FranjaDia, daniel, PuestoCocinero)
+		cuadrante.Asigna(time.Monday, FranjaDia, yeni, PuestoHorno)
 
 		assert.Equal(t,
 			[]TrabajadorNoDisponible{
@@ -120,63 +115,52 @@ func TestTrabajadoresNoDisponibles(t *testing.T) {
 
 func TestTrabajadoresSinDescanso(t *testing.T) {
 	dani := nuevoTrabajador(t, "Dani", 20, []Puesto{PuestoCocinero})
-	lunesDia := Turno{dia: time.Monday, franja: FranjaDia}
-	viernesDia := Turno{dia: time.Friday, franja: FranjaDia}
-	viernesNoche := Turno{dia: time.Friday, franja: FranjaNoche}
-	sabadoDia := Turno{dia: time.Saturday, franja: FranjaDia}
-	sabadoNoche := Turno{dia: time.Saturday, franja: FranjaNoche}
-	domingoNoche := Turno{dia: time.Sunday, franja: FranjaNoche}
 
 	t.Run("de noche el viernes y de día el sábado se queda sin descanso", func(t *testing.T) {
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{
-			viernesNoche: {dani: PuestoCocinero},
-			sabadoDia:    {dani: PuestoCocinero},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Asigna(time.Friday, FranjaNoche, dani, PuestoCocinero)
+		cuadrante.Asigna(time.Saturday, FranjaDia, dani, PuestoCocinero)
 
 		assert.Equal(t,
-			[]TrabajadorSinDescanso{{trabajador: dani, noche: viernesNoche, diaSiguiente: sabadoDia}},
+			[]TrabajadorSinDescanso{{
+				trabajador:   dani,
+				noche:        Turno{dia: time.Friday, franja: FranjaNoche},
+				diaSiguiente: Turno{dia: time.Saturday, franja: FranjaDia},
+			}},
 			cuadrante.TrabajadoresSinDescanso())
 	})
 
 	t.Run("el turno de día y el de noche del mismo día no es falta de descanso", func(t *testing.T) {
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{
-			viernesDia:   {dani: PuestoCocinero},
-			viernesNoche: {dani: PuestoCocinero},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Asigna(time.Friday, FranjaDia, dani, PuestoCocinero)
+		cuadrante.Asigna(time.Friday, FranjaNoche, dani, PuestoCocinero)
 
 		assert.Zero(t, cuadrante.TrabajadoresSinDescanso())
 	})
 
 	t.Run("de noche dos días seguidos no es falta de descanso", func(t *testing.T) {
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{
-			viernesNoche: {dani: PuestoCocinero},
-			sabadoNoche:  {dani: PuestoCocinero},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Asigna(time.Friday, FranjaNoche, dani, PuestoCocinero)
+		cuadrante.Asigna(time.Saturday, FranjaNoche, dani, PuestoCocinero)
 
 		assert.Zero(t, cuadrante.TrabajadoresSinDescanso())
 	})
 
 	t.Run("la noche del domingo no se compara con el lunes de la misma semana", func(t *testing.T) {
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{
-			domingoNoche: {dani: PuestoCocinero},
-			lunesDia:     {dani: PuestoCocinero},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Asigna(time.Sunday, FranjaNoche, dani, PuestoCocinero)
+		cuadrante.Asigna(time.Monday, FranjaDia, dani, PuestoCocinero)
 
 		assert.Zero(t, cuadrante.TrabajadoresSinDescanso())
 	})
 }
 
 func TestTrabajadoresConExcesoDeHoras(t *testing.T) {
-	lunesDia := Turno{dia: time.Monday, franja: FranjaDia}
-	lunesNoche := Turno{dia: time.Monday, franja: FranjaNoche}
-	martesDia := Turno{dia: time.Tuesday, franja: FranjaDia}
-
 	t.Run("con exactamente sus horas de contrato no hay fallo", func(t *testing.T) {
 		nerea := nuevoTrabajador(t, "Nerea", 2*horasPorTurno, []Puesto{PuestoCocinero})
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{
-			lunesDia:  {nerea: PuestoCocinero},
-			martesDia: {nerea: PuestoCocinero},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Asigna(time.Monday, FranjaDia, nerea, PuestoCocinero)
+		cuadrante.Asigna(time.Tuesday, FranjaDia, nerea, PuestoCocinero)
 
 		assert.Zero(t, cuadrante.TrabajadoresConExcesoDeHoras())
 	})
@@ -184,10 +168,11 @@ func TestTrabajadoresConExcesoDeHoras(t *testing.T) {
 	t.Run("el turno de día y el de noche del mismo día cuentan como dos turnos", func(t *testing.T) {
 		nerea := nuevoTrabajador(t, "Nerea", horasPorTurno, []Puesto{PuestoHorno})
 		dani := nuevoTrabajador(t, "Dani", horasPorTurno, []Puesto{PuestoCocinero})
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{
-			lunesDia:   {nerea: PuestoHorno, dani: PuestoCocinero},
-			lunesNoche: {nerea: PuestoHorno, dani: PuestoCocinero},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Asigna(time.Monday, FranjaDia, nerea, PuestoHorno)
+		cuadrante.Asigna(time.Monday, FranjaNoche, nerea, PuestoHorno)
+		cuadrante.Asigna(time.Monday, FranjaDia, dani, PuestoCocinero)
+		cuadrante.Asigna(time.Monday, FranjaNoche, dani, PuestoCocinero)
 
 		assert.Equal(t,
 			[]TrabajadorConExcesoDeHoras{
@@ -200,10 +185,11 @@ func TestTrabajadoresConExcesoDeHoras(t *testing.T) {
 	t.Run("si Dani se pasa y Nerea no, solo aparece Dani", func(t *testing.T) {
 		nerea := nuevoTrabajador(t, "Nerea", 2*horasPorTurno, []Puesto{PuestoCocinero})
 		dani := nuevoTrabajador(t, "Dani", horasPorTurno, []Puesto{PuestoCocinero})
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{
-			lunesDia:  {nerea: PuestoCocinero, dani: PuestoCocinero},
-			martesDia: {nerea: PuestoCocinero, dani: PuestoCocinero},
-		}}
+		cuadrante := NewCuadrante()
+		cuadrante.Asigna(time.Monday, FranjaDia, nerea, PuestoCocinero)
+		cuadrante.Asigna(time.Tuesday, FranjaDia, nerea, PuestoCocinero)
+		cuadrante.Asigna(time.Monday, FranjaDia, dani, PuestoCocinero)
+		cuadrante.Asigna(time.Tuesday, FranjaDia, dani, PuestoCocinero)
 
 		assert.Equal(t,
 			[]TrabajadorConExcesoDeHoras{{trabajador: dani, horasAsignadas: 2 * horasPorTurno, horasContrato: horasPorTurno}},
@@ -212,30 +198,28 @@ func TestTrabajadoresConExcesoDeHoras(t *testing.T) {
 }
 
 func TestRevisar(t *testing.T) {
-	lunesDia := Turno{dia: time.Monday, franja: FranjaDia}
-	sabadoNoche := Turno{dia: time.Saturday, franja: FranjaNoche}
-
 	t.Run("un cuadrante correcto no tiene fallos", func(t *testing.T) {
 		yeni := nuevoTrabajador(t, "Yeni", horasPorTurno, []Puesto{PuestoHorno})
-		demanda := Demanda{plazas: map[Turno]map[Puesto]uint{sabadoNoche: {PuestoHorno: 1}}}
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{sabadoNoche: {yeni: PuestoHorno}}}
+		cuadrante := NewCuadrante()
+		cuadrante.Necesita(time.Saturday, FranjaNoche, PuestoHorno, 1)
+		cuadrante.Asigna(time.Saturday, FranjaNoche, yeni, PuestoHorno)
 
-		assert.Zero(t, cuadrante.Revisar(demanda))
+		assert.Zero(t, cuadrante.Revisar())
 	})
 
 	t.Run("aparecen todos los fallos juntos y no solo el primero", func(t *testing.T) {
+		lunesDia := Turno{dia: time.Monday, franja: FranjaDia}
 		daniel := nuevoTrabajador(t, "Daniel", horasPorTurno, []Puesto{PuestoCocinero}, lunesDia)
-		demanda := Demanda{plazas: map[Turno]map[Puesto]uint{
-			lunesDia:    {PuestoCocinero: 1},
-			sabadoNoche: {PuestoHorno: 1},
-		}}
-		cuadrante := Cuadrante{asignaciones: map[Turno]map[*Trabajador]Puesto{lunesDia: {daniel: PuestoCocinero}}}
+		cuadrante := NewCuadrante()
+		cuadrante.Necesita(time.Monday, FranjaDia, PuestoCocinero, 1)
+		cuadrante.Necesita(time.Saturday, FranjaNoche, PuestoHorno, 1)
+		cuadrante.Asigna(time.Monday, FranjaDia, daniel, PuestoCocinero)
 
 		assert.Equal(t,
 			[]Fallo{
-				PuestoSinCubrir{turno: sabadoNoche, puesto: PuestoHorno, faltan: 1},
+				PuestoSinCubrir{turno: Turno{dia: time.Saturday, franja: FranjaNoche}, puesto: PuestoHorno, faltan: 1},
 				TrabajadorNoDisponible{turno: lunesDia, trabajador: daniel, puesto: PuestoCocinero},
 			},
-			cuadrante.Revisar(demanda))
+			cuadrante.Revisar())
 	})
 }
