@@ -7,34 +7,34 @@ Las opciones las he buscado en la sección Testing de [awesome-go](https://githu
 Es un conjunto de funciones que comparan lo que devuelve mi código con lo que esperaba, si esto no coincide, marca el test como fallido y me indica un mensaje de fallo
 
 ### Criterios
-Los campos de mi modelo son privados para que solo los toque la entidad, y no se van a hacer publicos para testearlos, por lo que necesito que **la biblioteca pueda comparar mis fallos con campos privados sin configurar nada**. (1)
-Tambien se tendrá en cuenta el **mensaje de fallo** (2) , el cual si señala el fallo y el campo distinto, cumpliría este criterio, a su vez, no se cumpliria si muestra listas enteras o yo tengo que buscar la diferencia.
-Si siguen empatadas después de este segundo criterio se utilizará **la que tarde menos** (con hyperfine).
+El criterio principal que se tomará en cuenta será el tiempo que tarda go test con un mismo test escrito con cada opción. Se elegirá la biblioteca que tarde menos midiendola con hyperfine. Se considerará que dos opciones empatan cuando las medias se solapan teniendo en cuenta la desviación.
+
+En caso de empate, se empleará como criterio de desempate la biblioteca que sea capaz de darnos la menor complejidad ciclomática posible, que se medirá con gocyclo sobre el test escrito con cada opción
 
 ### Opciones
 
-Todo se ha probado en una copia del repo, el mismo test, roto a propósito, con todas las bibliotecas.
+Todo se ha probado en una copia del repo, con el mismo test.
 
-- **Sin biblioteca** (if + t.Errorf): Cumple el primer criterio, pero no el segundo, ya que muestra dos listas completas y sin marcar la diferencia.
-![Resultado del test sin biblioteca](../img/Objetivo-4/test-sin-biblioteca.png)
-- **[testify](https://github.com/stretchr/testify) v1.12.1**: Cumple los dos criterios principales ya que compara los campos privados sin problema y me muestra las diferencias con un expected y un actual
-![Resultado del test con testify](../img/Objetivo-4/test-testify.png)
-- **[gotest.tools](https://github.com/gotestyourself/gotest.tools) v3.5.2**: No cumple el criterio 1.
-![Resultado del test con gotest.tools](../img/Objetivo-4/test-gotesttools.png)
-- **[Gomega](https://github.com/onsi/gomega) v1.44.0**: Cumple el criterio 1 ya que compara campos privados sin problema pero no cumple el criterio 2, ya que no marca donde está la diferencia
-![Resultado del test con Gomega](../img/Objetivo-4/test-gomega.png)
-- **[matryer/is](https://github.com/matryer/is) v1.4.1**: Cumple el criterio 1 ya que compara sin problema campos privados, pero no cumple el criterio 2, imprime dos listas separadas y no marca nada, lo que hace que tenga que comparar a mano que cambia el puesto, no salen nombres de campo, así que no sé que es cada valor y el día sale como número.
-![Resultado del test con matryer/is](../img/Objetivo-4/test-is.png)
-- **[alecthomas/assert](https://github.com/alecthomas/assert) v2.11.0**: Cumple el criterio 1 ya que compara campos privados sin previas configuraciones y también cumple el criterio 2 ya que el mensaje solo muestra la parte que cambia y la marca.
-![Resultado del test con alecthomas/assert](../img/Objetivo-4/test-alecthomas.png)
+Los resultados de Hyperfine son los siguientes:
+![Tiempo medio de cada biblioteca de aserciones](../img/Objetivo-4/tiempo-bibliotecas.png)
 
+- **Sin biblioteca** (if + t.Errorf): Nos da de tiempo medio 253,0 ± 20,1 ms, haciéndola que no utilizar una biblioteca sea una opción a considerar.
+- **[testify](https://github.com/stretchr/testify) v1.12.1**: Tarda 413,9 ± 23,4 ms de media, queda fuera por tiempo en comparación a otras opciones
+- **[gotest.tools](https://github.com/gotestyourself/gotest.tools) v3.5.2**: Tarda 329,9 ± 22,1 ms de media, quedándose fuera al ser más lenta que otras opciones
+- **[Gomega](https://github.com/onsi/gomega) v1.44.0**: Tarda 424,6 ± 30,1 ms quedándose fuera por ser más lenta.
+- **[matryer/is](https://github.com/matryer/is) v1.4.1**: Tarda 260,9 ± 18,6 ms de media haciendo que sea una opción a considerar ya que empata con el tiempo de la opción sin biblioteca
+- **[alecthomas/assert](https://github.com/alecthomas/assert) v2.11.0**: Tarda 266,5 ± 18,3 ms, haciendo que empate con la opción sin biblioteca e is.
 
-alecthomas/assert y testify cumple ambos criterios, por tanto hay que emplear el criterio de desempate por tiempo con hyperfine, el cual ha dado el siguiente resultado
-![Hyperfine con testify y alecthomas/assert](../img/Objetivo-4/desempate.png)
+Toca aplicar el criterio de desempate, donde se usará gocycle en los tests escritos en cada opción empatada y se escogerá a la de menor compejidad ciclomática.
+
+![Complejidad ciclomática de las herramientas finalistas](../img/Objetivo-4/compejidad-finalistas.png)
+
+Descartando así la opción de no usar biblioteca (complejidad ciclomática 2).
+
 
 ### Elección
 
-Por tanto, tras evaluar los tres criterios anteriores, he decidido optar por alecthomas/assert ya que cumple los 2 criterios principales y desempata con testify con el criterio de desempate.
+Por tanto, tras evaluar los criterios anteriores, nos quedamos con dos herramientas que siguen empatadas, is y alecthomas/assert (complejidad ciclomática 1). Tras aplicar estos dos criterios podemos concluir en que ambas opciones son equivalentes y no varía en resultados, por lo que elijo alecthomas/assert.
 
 ## Framework
 Es lo que organiza los tests, decide como se escriben, como se agrupan y que se ejecuta antes o después de cada uno.
