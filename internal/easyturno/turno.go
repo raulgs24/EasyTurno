@@ -2,6 +2,7 @@ package easyturno
 
 import (
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -34,6 +35,17 @@ func turnosDeLaSemana() []Turno {
 		}
 	}
 	return turnos
+}
+
+func (t Turno) contiguoSinDescanso() (Turno, bool) {
+	posicion := slices.Index(diasDeLaSemana, t.dia)
+	if t.franja == FranjaDia && posicion > 0 {
+		return Turno{dia: diasDeLaSemana[posicion-1], franja: FranjaNoche}, true
+	}
+	if t.franja == FranjaNoche && posicion < len(diasDeLaSemana)-1 {
+		return Turno{dia: diasDeLaSemana[posicion+1], franja: FranjaDia}, true
+	}
+	return Turno{}, false
 }
 
 var nombresDeLosDias = map[time.Weekday]string{

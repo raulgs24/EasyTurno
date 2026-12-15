@@ -28,11 +28,54 @@ func (c *CuadranteSemanal) Necesita(dia time.Weekday, franja Franja, puesto Pues
 }
 
 func (c *CuadranteSemanal) Asigna(dia time.Weekday, franja Franja, trabajador *Trabajador, puesto Puesto) {
-	turno := Turno{dia: dia, franja: franja}
+	c.asignar(Turno{dia: dia, franja: franja}, trabajador, puesto)
+}
+
+func (c *CuadranteSemanal) asignar(turno Turno, trabajador *Trabajador, puesto Puesto) {
 	if c.asignaciones[turno] == nil {
 		c.asignaciones[turno] = make(map[*Trabajador]Puesto)
 	}
 	c.asignaciones[turno][trabajador] = puesto
+}
+
+func (c *CuadranteSemanal) Cuadrar(plantilla []*Trabajador) {
+	for _, turno := range turnosDeLaSemana() {
+		for _, puesto := range puestosDelLocal {
+			c.cubrir(turno, puesto, plantilla)
+		}
+	}
+}
+
+func (c *CuadranteSemanal) cubrir(turno Turno, puesto Puesto, plantilla []*Trabajador) {
+	for c.personasPorPuesto(turno)[puesto] < c.plazas[turno][puesto] {
+		candidatos := slices.DeleteFunc(slices.Clone(plantilla), func(trabajador *Trabajador) bool {
+			return !c.puedeOcupar(turno, puesto, trabajador)
+		})
+		if len(candidatos) == 0 {
+			return
+		}
+		turnos := c.turnosPorTrabajador()
+		elegido := slices.MinFunc(candidatos, func(a, b *Trabajador) int {
+			return cmp.Or(cmp.Compare(turnos[a], turnos[b]), cmp.Compare(a.nombre, b.nombre))
+		})
+		c.asignar(turno, elegido, puesto)
+	}
+}
+
+func (c *CuadranteSemanal) puedeOcupar(turno Turno, puesto Puesto, trabajador *Trabajador) bool {
+	_, yaTrabaja := c.asignaciones[turno][trabajador]
+	horas := (c.turnosPorTrabajador()[trabajador] + 1) * horasPorTurno
+	return trabajador.sabeOcupar(puesto) &&
+		trabajador.disponible(turno) &&
+		!yaTrabaja &&
+		horas <= trabajador.horasMaximasSemanales &&
+		!c.quedaSinDescanso(turno, trabajador)
+}
+
+func (c *CuadranteSemanal) quedaSinDescanso(turno Turno, trabajador *Trabajador) bool {
+	contiguo, existe := turno.contiguoSinDescanso()
+	_, trabaja := c.asignaciones[contiguo][trabajador]
+	return existe && trabaja
 }
 
 type PuestoSinCubrir struct {
