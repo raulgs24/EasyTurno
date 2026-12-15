@@ -295,6 +295,7 @@ func TestCuadrar(t *testing.T) {
 		belen := nuevoTrabajador(t, "Belén", 2*horasPorTurno, []Puesto{PuestoTelefono, PuestoHorno})
 		sara := nuevoTrabajador(t, "Sara", 2*horasPorTurno, []Puesto{PuestoTelefono, PuestoHorno})
 		yeni := nuevoTrabajador(t, "Yeni", 2*horasPorTurno, []Puesto{PuestoHorno}, sabadoNoche)
+
 		cuadrante := NewCuadranteSemanal()
 		cuadrante.Necesita(time.Friday, FranjaNoche, PuestoHorno, 1)
 		cuadrante.Necesita(time.Saturday, FranjaDia, PuestoHorno, 1)
