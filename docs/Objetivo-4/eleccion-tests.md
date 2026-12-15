@@ -9,8 +9,6 @@ Es un conjunto de funciones que comparan lo que devuelve mi código con lo que e
 ### Criterios
 El criterio principal que se tomará en cuenta será el tiempo que tarda go test con un mismo test escrito con cada opción. Se elegirá la biblioteca que tarde menos midiendola con hyperfine. Se considerará que dos opciones empatan cuando las medias se solapan teniendo en cuenta la desviación.
 
-En caso de empate, se empleará como criterio de desempate la biblioteca que sea capaz de darnos la menor complejidad ciclomática posible, que se medirá con gocyclo sobre el test escrito con cada opción
-
 ### Opciones
 
 Todo se ha probado en una copia del repo, con el mismo test.
@@ -25,16 +23,12 @@ Los resultados de Hyperfine son los siguientes:
 - **[matryer/is](https://github.com/matryer/is) v1.4.1**: Tarda 260,9 ± 18,6 ms de media haciendo que sea una opción a considerar ya que empata con el tiempo de la opción sin biblioteca
 - **[alecthomas/assert](https://github.com/alecthomas/assert) v2.11.0**: Tarda 266,5 ± 18,3 ms, haciendo que empate con la opción sin biblioteca e is.
 
-Toca aplicar el criterio de desempate, donde se usará gocycle en los tests escritos en cada opción empatada y se escogerá a la de menor compejidad ciclomática.
-
-![Complejidad ciclomática de las herramientas finalistas](../img/Objetivo-4/compejidad-finalistas.png)
-
-Descartando así la opción de no usar biblioteca (complejidad ciclomática 2).
+Tenemos empatadas la opción sin biblioteca, la biblioteca is y la biblioteca alecthomas/assert
 
 
 ### Elección
 
-Por tanto, tras evaluar los criterios anteriores, nos quedamos con dos herramientas que siguen empatadas, is y alecthomas/assert (complejidad ciclomática 1). Tras aplicar estos dos criterios podemos concluir en que ambas opciones son equivalentes y no varía en resultados, por lo que elijo alecthomas/assert.
+Tenemos tres opciones a elegir, optaré por alecthomas/assert ya que así cada comprobación no necesita un if (descarto la opción sin biblioteca) y mis tests ya están hechos con esta herramienta, por lo que, al cumplir el criterio que se exige, es un hecho que determina mi elección (descarto is)
 
 ## Framework
 Es lo que organiza los tests, decide como se escriben, como se agrupan y que se ejecuta antes o después de cada uno.
@@ -44,7 +38,7 @@ Es lo que organiza los tests, decide como se escriben, como se agrupan y que se 
 El criterio principal consiste en el **tiempo que tarda cada framework en ejecutar el mismo test**, buscando el Framework que tarde menos.
 Es importante ya que los tests se van a ejecutar cada vez que se lance just test, cuanto menos tarde, más a menudo los puedo lanzar sin que estorben.
 
-Si empatan, optaré por el que me especifique concretamente en que caso ha fallado.
+
 
 ### Opciones
 Para que sea objetivo, se lanzará el mismo test en todos con una copia del proyecto por Framework y con hyperfine (todas con alecthomas/assert, para que solo cambie el Framework).
@@ -54,11 +48,11 @@ Como opciones tendremos en cuenta testing, goblin, GoConvey y Ginkgo.
 Tras hacer la prueba con hyperfine se obtienen los siguientes resultados:
 ![Hyperfine de los tiempos del framework](../img/Objetivo-4/tiempos-framework.png)
 
-Tras ver estos datos, se puede ver que testing, goblin y GoConvey prácticamente empatan así que toca aplicar el criterio de desempate.
+Tras ver estos datos, se puede ver que testing, goblin y GoConvey prácticamente empatan.
 
 ### Elección
 
-Tras aplicar el criterio de desempate, opto por testing ya que es el único de los empatados que me dice que caso ha fallado
+Optaré por elegir testing, ya que sigue el estándar de Go (goblin y GoConvey añaden su propia forma para escribir tests) y funciona directamente con alecthomas/assert, ya que sus funciones reciben el t de cada caso y en goblin y GoConvey hay que pasarle el t de fuera.
 
 ## Herramienta de test
 
