@@ -16,7 +16,7 @@ Todo se ha probado en una copia del repo, con el mismo test.
 Los resultados de Hyperfine son los siguientes:
 ![Tiempo medio de cada biblioteca de aserciones](../img/Objetivo-4/tiempo-bibliotecas.png)
 
-- **Sin biblioteca** (if + t.Errorf): Nos da de tiempo medio 253,0 ± 20,1 ms, haciéndola que no utilizar una biblioteca sea una opción a considerar.
+- **Sin biblioteca**: Nos da de tiempo medio 253,0 ± 20,1 ms, haciéndo que no utilizar una biblioteca sea una opción a considerar.
 - **[testify](https://github.com/stretchr/testify) v1.12.1**: Tarda 413,9 ± 23,4 ms de media, queda fuera por tiempo en comparación a otras opciones
 - **[gotest.tools](https://github.com/gotestyourself/gotest.tools) v3.5.2**: Tarda 329,9 ± 22,1 ms de media, quedándose fuera al ser más lenta que otras opciones
 - **[Gomega](https://github.com/onsi/gomega) v1.44.0**: Tarda 424,6 ± 30,1 ms quedándose fuera por ser más lenta.
@@ -28,7 +28,7 @@ Tenemos empatadas la opción sin biblioteca, la biblioteca is y la biblioteca al
 
 ### Elección
 
-Tenemos tres opciones a elegir, optaré por alecthomas/assert ya que así cada comprobación no necesita un if (descarto la opción sin biblioteca) y mis tests ya están hechos con esta herramienta, por lo que, al cumplir el criterio que se exige, es un hecho que determina mi elección (descarto is)
+Tenemos tres opciones a elegir, optaré por alecthomas/assert ya que así cada comprobación no necesita un if (descarto la opción sin biblioteca) y el assert de alecthomas/assert compara tipos en compilación, is lo hace en ejecución (descarto is), haciendo que me diga exactamente donde falla y que tipos no encajan, en cambio con is, el error apareceria al lanzar el test.
 
 ## Framework
 Es lo que organiza los tests, decide como se escriben, como se agrupan y que se ejecuta antes o después de cada uno.
