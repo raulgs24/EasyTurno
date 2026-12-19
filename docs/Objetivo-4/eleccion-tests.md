@@ -38,21 +38,19 @@ Es lo que organiza los tests, decide como se escriben, como se agrupan y que se 
 El criterio principal consiste en el **tiempo que tarda cada framework en ejecutar el mismo test**, buscando el Framework que tarde menos.
 Es importante ya que los tests se van a ejecutar cada vez que se lance just test, cuanto menos tarde, más a menudo los puedo lanzar sin que estorben.
 
-
-
 ### Opciones
 Para que sea objetivo, se lanzará el mismo test en todos con una copia del proyecto por Framework y con hyperfine (todas con alecthomas/assert, para que solo cambie el Framework).
 
-Como opciones tendremos en cuenta testing, goblin, GoConvey y Ginkgo.
+Como opciones tendremos en cuenta [testing](https://pkg.go.dev/testing), [goblin](https://github.com/franela/goblin), [GoConvey](https://github.com/smartystreets/goconvey) y [Ginkgo](https://github.com/onsi/ginkgo).
 
 Tras hacer la prueba con hyperfine se obtienen los siguientes resultados:
 ![Hyperfine de los tiempos del framework](../img/Objetivo-4/tiempos-framework.png)
 
-Tras ver estos datos, se puede ver que testing, goblin y GoConvey prácticamente empatan.
+Tras ver estos datos, se puede ver que testing (121,3 ± 4,2 ms) ,goblin (122,0 ± 6,8 ms) y GoConvey (133,2 ± 10,8 ms) empatan y Ginkgo (301,7 ± 5,6 ms) se queda fuera.
 
 ### Elección
 
-Optaré por elegir testing, ya que sigue el estándar de Go (goblin y GoConvey añaden su propia forma para escribir tests) y funciona directamente con alecthomas/assert, ya que sus funciones reciben el t de cada caso y en goblin y GoConvey hay que pasarle el t de fuera.
+Optaré por elegir testing, ya que sigue el estándar de Go (goblin y GoConvey añaden su propia forma para escribir tests) y funciona directamente con alecthomas/assert.
 
 ## Herramienta de test
 
