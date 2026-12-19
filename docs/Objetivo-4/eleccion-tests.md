@@ -28,7 +28,7 @@ Tenemos empatadas la opción sin biblioteca, la biblioteca is y la biblioteca al
 
 ### Elección
 
-Tenemos tres opciones a elegir, optaré por alecthomas/assert ya que así cada comprobación no necesita un if (descarto la opción sin biblioteca) y el assert de alecthomas/assert compara tipos en compilación, is lo hace en ejecución (descarto is), haciendo que me diga exactamente donde falla y que tipos no encajan, en cambio con is, el error apareceria al lanzar el test.
+Tenemos tres opciones a elegir, optaré por alecthomas/assert ya que así cada comprobación no necesita un if ) y el assert de alecthomas/assert compara tipos en compilación, is lo hace en ejecución, haciendo que me diga exactamente donde falla y que tipos no encajan, en cambio con is, el error apareceria al lanzar el test.
 
 ## Framework
 Es lo que organiza los tests, decide como se escriben, como se agrupan y que se ejecuta antes o después de cada uno.
@@ -50,29 +50,22 @@ Tras ver estos datos, se puede ver que testing (121,3 ± 4,2 ms) ,goblin (122,0 
 
 ### Elección
 
-Optaré por elegir testing, ya que sigue el estándar de Go (goblin y GoConvey añaden su propia forma para escribir tests) y funciona directamente con alecthomas/assert.
+Optaré por elegir testing, ya que sigue el estándar de Go (goblin y GoConvey añaden su propia forma para escribir tests).
+
 
 ## Herramienta de test
 
 Es el programa que se ejecuta desde la terminal para que los tests se pongan en marcha, busca los tests del proyecto, los compila, lo ejecuta e informa del resultado.
 
-### Requisito
+### Criterio
+Al igual que en el resto de secciones, comprobaremos lo que tarda cada herramienta en lanzar todos los tests del proyecto y se optará por la que tenga un tiempo menor
 
-Las herramientas **deben funcionar sin permiso de escritura en los fuentes**, al lanzar los tests, la herramienta no puede modificar ni crear ficheros dentro del proyecto, lo considero requisito y no criterio puesto que no elijo entre las opciones según lo bien que lo hagan, esto se cumple o no. Es necesario para el Objetivo 5.
+### Opciones
+Como opciones tenemos [go test](https://pkg.go.dev/cmd/go#hdr-Test_packages) y [ginkgo](https://github.com/onsi/ginkgo)
 
-Vamos a comprobar este requisito con las dos herramientas que tomamos en cuenta, ginkgo y go test.
+Existen más herramientas como gotestsum, richgo y similares, pero no se consideran como alternativas ya que llaman a go test por debajo haciendo que solo cambie como se muestra la salida.
 
-![Requisito de herramientas de test](../img/Objetivo-4/comprobacion-requisito.png)
-
-Se puede ver que Ginkgo no lo cumple, por lo que solo nos quedamos go test. Existen más herramientas, pero utilizan como base go test, por lo que también quedan descartadas ya que no son alternativas.
+![Hyperfine con los tiempos de las herramientas](../img/Objetivo-4/tiempos-herrramientas.png)
 
 ### Elección
-Tras la criba del requisito, solo nos quedamos con una opción, go test.
-
-## Principios F.I.R.S.T.
-
-- **Fast:** los tests no leen ficheros ni usan la red; trabajan solo con estructuras en memoria. El paquete entero se ejecuta en milisegundos.
-- **Independent:** cada subtest crea su propio cuadrante, su demanda y sus trabajadores. No hay estado compartido entre tests ni importa el orden en que se ejecutan; lo único común son turnos, que son valores que no cambian.
-- **Repeatable:** no se usa la hora actual ni nada aleatorio. Los map de Go no tienen orden, así que los turnos, los puestos y los trabajadores se recorren siempre en el mismo. 
-- **Self-validating:** cada test termina en una aserción de alecthomas/assert y pasa o falla sin tener que mirar la salida. Los tests no tienen if ni for, así que su complejidad ciclomática es 1.
-- **Timely:** cada test se escribió antes que su código. Primero fallaba porque la función no existía, y después se escribió el código hasta que pasó. Cada issue de las reglas del cuadrante se resuelve con el commit que incluye su test.
+Se puede observar como ginkgo y go test empatan en tiempo (272,6 ± 34,8 ms y 264,7 ± 29,4 ms) así que elijo go test porque lo que añade ginkgo está pensado para tests escritos en ginkgo, haciendo que ginkgo no aporte nada que go test no haga. Además, go test es lo que ya lanza just test
