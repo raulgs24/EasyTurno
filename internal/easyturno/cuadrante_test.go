@@ -306,4 +306,5 @@ func TestCuadrar(t *testing.T) {
 
 		assert.Zero(t, cuadrante.Revisar())
 	})
+
 }
