@@ -2,11 +2,11 @@
 
 ## Para qué es la imagen
 
-Sirve para ejecutar los tests de Easyturno. Al lanzarla ejecuta just tesst sobre el código del repositorio y dice que tests pasan.
+Sirve para ejecutar los tests de Easyturno. Al lanzarla ejecuta just test sobre el código del repositorio y dice que tests pasan.
 
 ## Criterio
 
-Como criterio principal se tendrá en cuenta el tiempo que tarda en pasar los tests. La imagen se construye una vez y se ejecuta ciento de veces así que importa cuanto tarda. Ganará la herramienta que tarde menor tiempo.
+Como criterio principal se tendrá en cuenta el tiempo que tarda en pasar los tests. La imagen se construye una vez y se ejecuta ciento de veces así que importa cuanto tarda. Ganará la herramienta que tarde menor tiempo. Empatan si se solapan sus medias. Para desempatar tendremos en cuenta el tamaño comprimido, ya que si empataran, son equivalentes, así que escogeríamos la que tardaría menos en descargar alguien externo.
 
 ## Requisito
 
@@ -14,7 +14,7 @@ Las opciones deben tener soporte para Go 1.27.5
 
 ## Opciones
 
-Las opciones son: ![golang:1.27.5-alpine3.25](https://hub.docker.com/_/golang), ![golang:1.27.5-trixie](https://hub.docker.com/_/golang), ![debian:trixie-slim](https://hub.docker.com/_/debian), ![alpine:3,25](https://hub.docker.com/_/alpine), ![cgr.dev/chainguard/go](https://hub.docker.com/r/chainguard/go).
+Las opciones son: [golang:1.27.5-alpine3.25](https://hub.docker.com/_/golang), [golang:1.27.5-trixie](https://hub.docker.com/_/golang), [debian:trixie-slim](https://hub.docker.com/_/debian), [alpine:3,25](https://hub.docker.com/_/alpine), [cgr.dev/chainguard/go](https://hub.docker.com/r/chainguard/go).
 
 Se han medido los tiempos con Hyperfine:
 
@@ -22,7 +22,7 @@ Se han medido los tiempos con Hyperfine:
 
 ## Elección
 
-Se puede observar como practicamente las 5 empatan, así que optaré por elegir la que menos tamaño ocupe, ya que yo tengo la imagen ya descargada en mi máquina, pero alguien externo no la tiene y tendría que descargarla primero.
+Se puede observar como practicamente las 5 empatan, así que se aplicaría el desempate.
 
 ![Tamaño de los contenedores](../img/Objetivo-5/espacio-contenedor.png)
 
