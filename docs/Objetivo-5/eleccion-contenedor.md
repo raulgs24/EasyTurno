@@ -31,3 +31,15 @@ Se debe observar la columna CONTENT SIZE que indica el peso de lo que descarga c
 Se puede ver que gana golang:1.27.5-alpine3.25 con 77.2 mb de peso.
 
 ## Comprobaciones del contenedor
+
+Se borra la imagen en local para que se descargue de DockerHub, se ejecuta con un usuario distinto del de la imagen y sin permisos de escritura.
+
+![Tests con dockerhub](../img/Objetivo-5/tests-dockerhub.png)
+
+Se procede a ver el contenido de la imagen, donde se ejecuta con tester. El directorio de trabajo esta vacío y trae Go 1.27.5 y just
+
+![Contenido de la imagen](../img/Objetivo-5/contenido-imagen.png)
+
+Aquí se ve como se ejecuta el contenedor en la Action:
+
+![Ejecucion contenedor en la Action](../img/Objetivo-5/action-tests.png)
