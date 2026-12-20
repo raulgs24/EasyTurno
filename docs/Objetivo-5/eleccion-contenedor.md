@@ -18,3 +18,16 @@ Las opciones son: ![golang:1.27.5-alpine3.25](https://hub.docker.com/_/golang), 
 
 Se han medido los tiempos con Hyperfine:
 
+![Medicion de contenedores con Hyperfine](../img/Objetivo-5/mediciones-contenedor.png)
+
+## Elección
+
+Se puede observar como practicamente las 5 empatan, así que optaré por elegir la que menos tamaño ocupe, ya que yo tengo la imagen ya descargada en mi máquina, pero alguien externo no la tiene y tendría que descargarla primero.
+
+![Tamaño de los contenedores](../img/Objetivo-5/espacio-contenedor.png)
+
+Se debe observar la columna CONTENT SIZE que indica el peso de lo que descarga comprimido, y es lo que debemos tener en cuenta para el desempate
+
+Se puede ver que gana golang:1.27.5-alpine3.25 con 77.2 mb de peso.
+
+## Comprobaciones del contenedor
