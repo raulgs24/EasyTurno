@@ -1,0 +1,18 @@
+FROM alpine:3.25
+
+RUN apk add --no-cache go just \
+    && adduser -D tester
+
+ENV GOPATH=/go \
+    GOCACHE=/tmp/go-cache \
+    GOTOOLCHAIN=local
+
+WORKDIR /app/test
+
+RUN --mount=type=bind,source=go.mod,target=go.mod \
+    --mount=type=bind,source=go.sum,target=go.sum \
+    go mod download
+
+USER tester
+
+ENTRYPOINT ["just", "test"]

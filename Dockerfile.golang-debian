@@ -1,0 +1,18 @@
+FROM golang:1.27.5-trixie
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends just \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m tester
+
+ENV GOCACHE=/tmp/go-cache
+
+WORKDIR /app/test
+
+RUN --mount=type=bind,source=go.mod,target=go.mod \
+    --mount=type=bind,source=go.sum,target=go.sum \
+    go mod download
+
+USER tester
+
+ENTRYPOINT ["just", "test"]

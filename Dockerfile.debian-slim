@@ -1,0 +1,28 @@
+FROM debian:trixie-slim AS descarga
+
+ADD https://go.dev/dl/go1.27.5.linux-amd64.tar.gz /tmp/go.tar.gz
+RUN tar -C /usr/local -xzf /tmp/go.tar.gz
+
+FROM debian:trixie-slim
+
+COPY --from=descarga /usr/local/go /usr/local/go
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends just ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m tester
+
+ENV PATH=/usr/local/go/bin:$PATH \
+    GOPATH=/go \
+    GOCACHE=/tmp/go-cache \
+    GOTOOLCHAIN=local
+
+WORKDIR /app/test
+
+RUN --mount=type=bind,source=go.mod,target=go.mod \
+    --mount=type=bind,source=go.sum,target=go.sum \
+    go mod download
+
+USER tester
+
+ENTRYPOINT ["just", "test"]
