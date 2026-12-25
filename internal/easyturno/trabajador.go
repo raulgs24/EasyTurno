@@ -5,8 +5,8 @@ import "fmt"
 type Motivo string
 
 const (
-	MotivoSinHorasContrato Motivo = "no tiene horas de contrato"
-	MotivoSinPuestos       Motivo = "no sabe ocupar ningún puesto"
+	MotivoSinTurnosContrato Motivo = "no tiene turnos de contrato"
+	MotivoSinPuestos        Motivo = "no sabe ocupar ningún puesto"
 )
 
 type TrabajadorInvalidoError struct {
@@ -19,23 +19,23 @@ func (e *TrabajadorInvalidoError) Error() string {
 }
 
 type Trabajador struct {
-	nombre                string
-	horasMaximasSemanales uint
-	habilidades           map[Puesto]struct{}
+	nombre           string
+	turnosDeContrato uint
+	habilidades      map[Puesto]struct{}
 }
 
-func NewTrabajador(nombre string, horasMaximasSemanales uint, habilidades []Puesto) (*Trabajador, error) {
-	if horasMaximasSemanales == 0 {
-		return nil, &TrabajadorInvalidoError{Nombre: nombre, Motivo: MotivoSinHorasContrato}
+func NewTrabajador(nombre string, turnosDeContrato uint, habilidades []Puesto) (*Trabajador, error) {
+	if turnosDeContrato == 0 {
+		return nil, &TrabajadorInvalidoError{Nombre: nombre, Motivo: MotivoSinTurnosContrato}
 	}
 	if len(habilidades) == 0 {
 		return nil, &TrabajadorInvalidoError{Nombre: nombre, Motivo: MotivoSinPuestos}
 	}
 
 	trabajador := &Trabajador{
-		nombre:                nombre,
-		horasMaximasSemanales: horasMaximasSemanales,
-		habilidades:           make(map[Puesto]struct{}, len(habilidades)),
+		nombre:           nombre,
+		turnosDeContrato: turnosDeContrato,
+		habilidades:      make(map[Puesto]struct{}, len(habilidades)),
 	}
 	for _, puesto := range habilidades {
 		trabajador.habilidades[puesto] = struct{}{}

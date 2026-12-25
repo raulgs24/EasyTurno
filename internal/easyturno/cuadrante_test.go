@@ -7,9 +7,9 @@ import (
 	"github.com/alecthomas/assert/v2"
 )
 
-func nuevoTrabajador(t *testing.T, nombre string, horas uint, habilidades []Puesto) *Trabajador {	
+func nuevoTrabajador(t *testing.T, nombre string, turnosDeContrato uint, habilidades []Puesto) *Trabajador {	
 	t.Helper()
-	trabajador, err := NewTrabajador(nombre, horas, habilidades)
+	trabajador, err := NewTrabajador(nombre, turnosDeContrato, habilidades)
 	assert.NoError(t, err)
 	return trabajador
 }
