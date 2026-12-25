@@ -41,14 +41,26 @@ func (p *Pizzeria) demandaDe(turno Turno) Demanda {
 }
 
 func (p *Pizzeria) DaDeAlta(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) error {
-	if p.tieneA(nombreCompleto) {
-		return ErrTrabajadorRepetido
-	}
 	trabajador, err := NewTrabajador(nombreCompleto, turnosDeContrato, habilidades)
 	if err != nil {
 		return err
 	}
-	p.trabajadores = append(p.trabajadores, *trabajador)
+	return p.guarda(*trabajador)
+}
+
+func (p *Pizzeria) DaDeAltaExtra(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) error {
+	extra, err := NewExtra(nombreCompleto, turnosDeContrato, habilidades)
+	if err != nil {
+		return err
+	}
+	return p.guarda(*extra)
+}
+
+func (p *Pizzeria) guarda(trabajador Trabajador) error {
+	if p.tieneA(trabajador.nombreCompleto) {
+		return ErrTrabajadorRepetido
+	}
+	p.trabajadores = append(p.trabajadores, trabajador)
 	return nil
 }
 
