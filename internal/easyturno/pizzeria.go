@@ -70,24 +70,39 @@ func (p *Pizzeria) tieneA(nombreCompleto string) bool {
 	})
 }
 
-func (p *Pizzeria) Cuadrar(ausencias Ausencias) Cuadrante {
+func (p *Pizzeria) Cuadrar(ausencias Ausencias) (Cuadrante, []PuestoSinCubrir) {
 	cuadrante := make(Cuadrante)
+	var sinCubrir []PuestoSinCubrir
 	for _, turno := range turnosDeLaSemana() {
-		cuadrante[turno] = p.cubre(turno, ausencias)
+		ocupados, vacios := p.cubre(turno, ausencias)
+		cuadrante[turno] = ocupados
+		sinCubrir = append(sinCubrir, vacios...)
 	}
-	return cuadrante
+	return cuadrante, sinCubrir
 }
 
-func (p *Pizzeria) cubre(turno Turno, ausencias Ausencias) map[string]Puesto {
+func (p *Pizzeria) cubre(turno Turno, ausencias Ausencias) (map[string]Puesto, []PuestoSinCubrir) {
 	ocupados := make(map[string]Puesto)
+	var vacios []PuestoSinCubrir
 	demanda := p.demandaDe(turno)
 	disponibles := p.disponibles(turno, ausencias)
 	for _, puesto := range puestosDelLocal {
-		for range demanda[puesto] {
-			ocupa(puesto, disponibles, ocupados, make(map[string]bool))
+		faltan := cubrePlazas(puesto, demanda[puesto], disponibles, ocupados)
+		if faltan > 0 {
+			vacios = append(vacios, PuestoSinCubrir{turno: turno, puesto: puesto, faltan: faltan})
 		}
 	}
-	return ocupados
+	return ocupados, vacios
+}
+
+func cubrePlazas(puesto Puesto, plazas uint, disponibles []Trabajador, ocupados map[string]Puesto) uint {
+	var faltan uint
+	for range plazas {
+		if !ocupa(puesto, disponibles, ocupados, make(map[string]bool)) {
+			faltan++
+		}
+	}
+	return faltan
 }
 
 func (p *Pizzeria) disponibles(turno Turno, ausencias Ausencias) []Trabajador {
