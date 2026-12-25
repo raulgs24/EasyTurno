@@ -10,6 +10,7 @@ var (
 type Demanda map[Puesto]uint
 
 type Pizzeria struct {
+	trabajadores            []Trabajador
 	demandaHabitual         Demanda
 	demandaNocheFinDeSemana Demanda
 }
@@ -33,4 +34,13 @@ func (p *Pizzeria) demandaDe(turno Turno) Demanda {
 		return p.demandaNocheFinDeSemana
 	}
 	return p.demandaHabitual
+}
+
+func (p *Pizzeria) DaDeAlta(nombre string, turnosDeContrato uint, habilidades []Puesto) error {
+	trabajador, err := NewTrabajador(nombre, turnosDeContrato, habilidades)
+	if err != nil {
+		return err
+	}
+	p.trabajadores = append(p.trabajadores, *trabajador)
+	return nil
 }
