@@ -66,7 +66,6 @@ func (c *CuadranteSemanal) puedeOcupar(turno Turno, puesto Puesto, trabajador *T
 	_, yaTrabaja := c.asignaciones[turno][trabajador]
 	horas := (c.turnosPorTrabajador()[trabajador] + 1) * horasPorTurno
 	return trabajador.sabeOcupar(puesto) &&
-		trabajador.disponible(turno) &&
 		!yaTrabaja &&
 		horas <= trabajador.horasMaximasSemanales &&
 		!c.quedaSinDescanso(turno, trabajador)

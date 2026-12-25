@@ -185,17 +185,6 @@ func TestCuadrar(t *testing.T) {
 		assert.Equal(t, map[*Trabajador]Puesto{yeni: PuestoHorno}, cuadrante.asignaciones[sabadoNoche])
 	})
 
-	t.Run("no pone a quien no está disponible en ese turno", func(t *testing.T) {
-		daniel := nuevoTrabajador(t, "Daniel", 20, []Puesto{PuestoCocinero}, lunesDia)
-		dani := nuevoTrabajador(t, "Dani", 20, []Puesto{PuestoCocinero})
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Necesita(time.Monday, FranjaDia, PuestoCocinero, 1)
-
-		cuadrante.Cuadrar([]*Trabajador{daniel, dani})
-
-		assert.Equal(t, map[*Trabajador]Puesto{dani: PuestoCocinero}, cuadrante.asignaciones[lunesDia])
-	})
-
 	t.Run("si el único cocinero trabaja el viernes de noche, el sábado de día queda sin cubrir", func(t *testing.T) {
 		dani := nuevoTrabajador(t, "Dani", 20, []Puesto{PuestoCocinero})
 		cuadrante := NewCuadranteSemanal()
