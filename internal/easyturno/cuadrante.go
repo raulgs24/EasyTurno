@@ -2,7 +2,6 @@ package easyturno
 
 import (
 	"cmp"
-	"maps"
 	"slices"
 	"time"
 )
@@ -74,12 +73,6 @@ type PuestoSinCubrir struct {
 	faltan uint
 }
 
-type PuestoSinHabilidad struct {
-	turno      Turno
-	trabajador *Trabajador
-	puesto     Puesto
-}
-
 func (c *CuadranteSemanal) PuestosSinCubrir() []PuestoSinCubrir {
 	var sinCubrir []PuestoSinCubrir
 	for _, turno := range turnosDeLaSemana() {
@@ -104,33 +97,6 @@ func (c *CuadranteSemanal) personasPorPuesto(turno Turno) map[Puesto]uint {
 		personas[puesto]++
 	}
 	return personas
-}
-
-func (c *CuadranteSemanal) PuestosSinHabilidad() []PuestoSinHabilidad {
-	var sinHabilidad []PuestoSinHabilidad
-	for _, turno := range turnosDeLaSemana() {
-		for _, trabajador := range c.trabajadoresDelTurno(turno) {
-			puesto := c.asignaciones[turno][trabajador]
-			if !trabajador.sabeOcupar(puesto) {
-				sinHabilidad = append(sinHabilidad, PuestoSinHabilidad{
-					turno:      turno,
-					trabajador: trabajador,
-					puesto:     puesto,
-				})
-			}
-		}
-	}
-	return sinHabilidad
-}
-
-func (c *CuadranteSemanal) trabajadoresDelTurno(turno Turno) []*Trabajador {
-	asignaciones := c.asignaciones[turno]
-	return slices.SortedFunc(maps.Keys(asignaciones), func(a, b *Trabajador) int {
-		return cmp.Or(
-			cmp.Compare(a.nombre, b.nombre),
-			cmp.Compare(posicionDelPuesto(asignaciones[a]), posicionDelPuesto(asignaciones[b])),
-		)
-	})
 }
 
 func (c *CuadranteSemanal) turnosPorTrabajador() map[*Trabajador]uint {

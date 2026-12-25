@@ -56,34 +56,6 @@ func TestPuestosSinCubrir(t *testing.T) {
 	})
 }
 
-func TestPuestosSinHabilidad(t *testing.T) {
-	sara := nuevoTrabajador(t, "Sara", 20, []Puesto{PuestoCocinero, PuestoHorno, PuestoTelefono})
-	salva := nuevoTrabajador(t, "Salva", 20, []Puesto{PuestoRepartidor})
-
-	t.Run("Sara sabe ocupar varios puestos y puede estar en cualquiera", func(t *testing.T) {
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Asigna(time.Friday, FranjaNoche, sara, PuestoTelefono)
-		cuadrante.Asigna(time.Saturday, FranjaDia, sara, PuestoHorno)
-
-		assert.Zero(t, cuadrante.PuestosSinHabilidad())
-	})
-
-	t.Run("los fallos salen en el orden de los turnos y, en cada turno, por nombre", func(t *testing.T) {
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Asigna(time.Saturday, FranjaDia, sara, PuestoRepartidor)
-		cuadrante.Asigna(time.Saturday, FranjaDia, salva, PuestoTelefono)
-		cuadrante.Asigna(time.Friday, FranjaNoche, salva, PuestoCocinero)
-
-		assert.Equal(t,
-			[]PuestoSinHabilidad{
-				{turno: Turno{dia: time.Friday, franja: FranjaNoche}, trabajador: salva, puesto: PuestoCocinero},
-				{turno: Turno{dia: time.Saturday, franja: FranjaDia}, trabajador: salva, puesto: PuestoTelefono},
-				{turno: Turno{dia: time.Saturday, franja: FranjaDia}, trabajador: sara, puesto: PuestoRepartidor},
-			},
-			cuadrante.PuestosSinHabilidad())
-	})
-}
-
 func TestCuadrar(t *testing.T) {
 	lunesDia := Turno{dia: time.Monday, franja: FranjaDia}
 	martesDia := Turno{dia: time.Tuesday, franja: FranjaDia}
