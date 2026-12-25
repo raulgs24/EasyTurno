@@ -1,10 +1,14 @@
 package easyturno
 
-import "errors"
+import (
+	"errors"
+	"slices"
+)
 
 var (
 	ErrSinDemandaHabitual         = errors.New("falta decir cuánta gente hace falta habitualmente")
 	ErrSinDemandaNocheFinDeSemana = errors.New("falta decir cuánta gente hace falta las noches de fin de semana")
+	ErrTrabajadorRepetido         = errors.New("ya hay un trabajador con ese nombre completo")
 )
 
 type Demanda map[Puesto]uint
@@ -37,10 +41,19 @@ func (p *Pizzeria) demandaDe(turno Turno) Demanda {
 }
 
 func (p *Pizzeria) DaDeAlta(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) error {
+	if p.tieneA(nombreCompleto) {
+		return ErrTrabajadorRepetido
+	}
 	trabajador, err := NewTrabajador(nombreCompleto, turnosDeContrato, habilidades)
 	if err != nil {
 		return err
 	}
 	p.trabajadores = append(p.trabajadores, *trabajador)
 	return nil
+}
+
+func (p *Pizzeria) tieneA(nombreCompleto string) bool {
+	return slices.ContainsFunc(p.trabajadores, func(trabajador Trabajador) bool {
+		return trabajador.nombreCompleto == nombreCompleto
+	})
 }

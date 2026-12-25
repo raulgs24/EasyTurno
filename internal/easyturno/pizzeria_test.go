@@ -61,6 +61,7 @@ func TestDaDeAlta(t *testing.T) {
 				habilidades:      map[Puesto]struct{}{PuestoCocinero: {}},
 			}},
 			pizzeria.trabajadores)
+
 	})
 
 	t.Run("a quien no sabe ocupar ningún puesto no se le da de alta", func(t *testing.T) {
@@ -70,5 +71,25 @@ func TestDaDeAlta(t *testing.T) {
 
 		assert.Equal[error](t, &TrabajadorInvalidoError{Nombre: "Daniel Pérez Ruiz", Motivo: MotivoSinPuestos}, err)
 		assert.Zero(t, pizzeria.trabajadores)
+	})
+
+	t.Run("a la misma persona no se le da de alta dos veces", func(t *testing.T) {
+		pizzeria := nuevaPizzeria(t)
+		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
+
+		err := pizzeria.DaDeAlta("Daniel Pérez Ruiz", 3, []Puesto{PuestoRepartidor})
+
+		assert.IsError(t, err, ErrTrabajadorRepetido)
+		assert.Equal(t, 1, len(pizzeria.trabajadores))
+	})
+
+	t.Run("dos personas con el mismo nombre y distintos apellidos sí caben", func(t *testing.T) {
+		pizzeria := nuevaPizzeria(t)
+		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
+
+		err := pizzeria.DaDeAlta("Daniel Gómez Vega", 3, []Puesto{PuestoRepartidor})
+
+		assert.NoError(t, err)
+		assert.Equal(t, 2, len(pizzeria.trabajadores))
 	})
 }
