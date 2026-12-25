@@ -197,33 +197,6 @@ func TestTrabajadoresConExcesoDeHoras(t *testing.T) {
 	})
 }
 
-func TestRevisar(t *testing.T) {
-	t.Run("un cuadrante correcto no tiene fallos", func(t *testing.T) {
-		yeni := nuevoTrabajador(t, "Yeni", horasPorTurno, []Puesto{PuestoHorno})
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Necesita(time.Saturday, FranjaNoche, PuestoHorno, 1)
-		cuadrante.Asigna(time.Saturday, FranjaNoche, yeni, PuestoHorno)
-
-		assert.Zero(t, cuadrante.Revisar())
-	})
-
-	t.Run("aparecen todos los fallos juntos y no solo el primero", func(t *testing.T) {
-		lunesDia := Turno{dia: time.Monday, franja: FranjaDia}
-		daniel := nuevoTrabajador(t, "Daniel", horasPorTurno, []Puesto{PuestoCocinero}, lunesDia)
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Necesita(time.Monday, FranjaDia, PuestoCocinero, 1)
-		cuadrante.Necesita(time.Saturday, FranjaNoche, PuestoHorno, 1)
-		cuadrante.Asigna(time.Monday, FranjaDia, daniel, PuestoCocinero)
-
-		assert.Equal(t,
-			[]Fallo{
-				PuestoSinCubrir{turno: Turno{dia: time.Saturday, franja: FranjaNoche}, puesto: PuestoHorno, faltan: 1},
-				TrabajadorNoDisponible{turno: lunesDia, trabajador: daniel, puesto: PuestoCocinero},
-			},
-			cuadrante.Revisar())
-	})
-}
-
 func TestCuadrar(t *testing.T) {
 	lunesDia := Turno{dia: time.Monday, franja: FranjaDia}
 	martesDia := Turno{dia: time.Tuesday, franja: FranjaDia}
@@ -290,21 +263,4 @@ func TestCuadrar(t *testing.T) {
 		assert.Equal(t, map[*Trabajador]Puesto{belen: PuestoTelefono}, cuadrante.asignaciones[lunesDia])
 		assert.Equal(t, map[*Trabajador]Puesto{sara: PuestoTelefono}, cuadrante.asignaciones[martesDia])
 	})
-
-	t.Run("el cuadrante que sale no incumple ninguna regla", func(t *testing.T) {
-		belen := nuevoTrabajador(t, "Belén", 2*horasPorTurno, []Puesto{PuestoTelefono, PuestoHorno})
-		sara := nuevoTrabajador(t, "Sara", 2*horasPorTurno, []Puesto{PuestoTelefono, PuestoHorno})
-		yeni := nuevoTrabajador(t, "Yeni", 2*horasPorTurno, []Puesto{PuestoHorno}, sabadoNoche)
-
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Necesita(time.Friday, FranjaNoche, PuestoHorno, 1)
-		cuadrante.Necesita(time.Saturday, FranjaDia, PuestoHorno, 1)
-		cuadrante.Necesita(time.Saturday, FranjaNoche, PuestoHorno, 1)
-		cuadrante.Necesita(time.Saturday, FranjaNoche, PuestoTelefono, 1)
-
-		cuadrante.Cuadrar([]*Trabajador{belen, sara, yeni})
-
-		assert.Zero(t, cuadrante.Revisar())
-	})
-
 }

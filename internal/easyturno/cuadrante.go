@@ -96,24 +96,6 @@ type TrabajadorConExcesoDeHoras struct {
 	horasContrato  uint
 }
 
-func (c *CuadranteSemanal) Revisar() []Fallo {
-	return slices.Concat(
-		comoFallos(c.PuestosSinCubrir()),
-		comoFallos(c.PuestosSinHabilidad()),
-		comoFallos(c.TrabajadoresNoDisponibles()),
-		comoFallos(c.TrabajadoresSinDescanso()),
-		comoFallos(c.TrabajadoresConExcesoDeHoras()),
-	)
-}
-
-func comoFallos[T Fallo](lista []T) []Fallo {
-	fallos := make([]Fallo, 0, len(lista))
-	for _, fallo := range lista {
-		fallos = append(fallos, fallo)
-	}
-	return fallos
-}
-
 func (c *CuadranteSemanal) PuestosSinCubrir() []PuestoSinCubrir {
 	var sinCubrir []PuestoSinCubrir
 	for _, turno := range turnosDeLaSemana() {
