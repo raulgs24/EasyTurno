@@ -65,14 +65,7 @@ func (c *CuadranteSemanal) cubrir(turno Turno, puesto Puesto, plantilla []*Traba
 func (c *CuadranteSemanal) puedeOcupar(turno Turno, puesto Puesto, trabajador *Trabajador) bool {
 	_, yaTrabaja := c.asignaciones[turno][trabajador]
 	return trabajador.sabeOcupar(puesto) &&
-		!yaTrabaja &&
-		!c.quedaSinDescanso(turno, trabajador)
-}
-
-func (c *CuadranteSemanal) quedaSinDescanso(turno Turno, trabajador *Trabajador) bool {
-	contiguo, existe := turno.contiguoSinDescanso()
-	_, trabaja := c.asignaciones[contiguo][trabajador]
-	return existe && trabaja
+		!yaTrabaja )
 }
 
 type PuestoSinCubrir struct {

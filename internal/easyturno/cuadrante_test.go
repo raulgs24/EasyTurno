@@ -87,7 +87,6 @@ func TestPuestosSinHabilidad(t *testing.T) {
 func TestCuadrar(t *testing.T) {
 	lunesDia := Turno{dia: time.Monday, franja: FranjaDia}
 	martesDia := Turno{dia: time.Tuesday, franja: FranjaDia}
-	sabadoDia := Turno{dia: time.Saturday, franja: FranjaDia}
 	sabadoNoche := Turno{dia: time.Saturday, franja: FranjaNoche}
 
 	t.Run("pone en cada plaza a alguien que sabe ocupar el puesto", func(t *testing.T) {
@@ -99,19 +98,6 @@ func TestCuadrar(t *testing.T) {
 		cuadrante.Cuadrar([]*Trabajador{salva, yeni})
 
 		assert.Equal(t, map[*Trabajador]Puesto{yeni: PuestoHorno}, cuadrante.asignaciones[sabadoNoche])
-	})
-
-	t.Run("si el único cocinero trabaja el viernes de noche, el sábado de día queda sin cubrir", func(t *testing.T) {
-		dani := nuevoTrabajador(t, "Dani", 20, []Puesto{PuestoCocinero})
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Necesita(time.Friday, FranjaNoche, PuestoCocinero, 1)
-		cuadrante.Necesita(time.Saturday, FranjaDia, PuestoCocinero, 1)
-
-		cuadrante.Cuadrar([]*Trabajador{dani})
-
-		assert.Equal(t,
-			[]PuestoSinCubrir{{turno: sabadoDia, puesto: PuestoCocinero, faltan: 1}},
-			cuadrante.PuestosSinCubrir())
 	})
 
 	t.Run("entre quienes pueden, elige al que menos turnos lleva", func(t *testing.T) {
