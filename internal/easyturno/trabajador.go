@@ -22,6 +22,7 @@ type Trabajador struct {
 	nombreCompleto   string
 	turnosDeContrato uint
 	habilidades      map[Puesto]struct{}
+	extra            bool
 }
 
 func NewTrabajador(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) (*Trabajador, error) {
@@ -43,7 +44,20 @@ func NewTrabajador(nombreCompleto string, turnosDeContrato uint, habilidades []P
 	return trabajador, nil
 }
 
+func NewExtra(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) (*Trabajador, error) {
+	trabajador, err := NewTrabajador(nombreCompleto, turnosDeContrato, habilidades)
+	if err != nil {
+		return nil, err
+	}
+	trabajador.extra = true
+	return trabajador, nil
+}
+
 func (t *Trabajador) sabeOcupar(puesto Puesto) bool {
 	_, sabe := t.habilidades[puesto]
 	return sabe
+}
+
+func (t *Trabajador) puedeTrabajar(turno Turno) bool {
+	return !t.extra || turno.esNocheDeFinDeSemana()
 }
