@@ -39,25 +39,25 @@ func TestPuestosSinCubrir(t *testing.T) {
 
 	t.Run("los huecos salen en el orden de los turnos y de los puestos", func(t *testing.T) {
 		cuadrante := NewCuadranteSemanal()
-		cuadrante.Necesita(Domingo, FranjaDia, PuestoRepartidor, 1)
+		cuadrante.Necesita(Domingo, FranjaManana, PuestoRepartidor, 1)
 		cuadrante.Necesita(Lunes, FranjaNoche, PuestoTelefono, 1)
-		cuadrante.Necesita(Lunes, FranjaDia, PuestoHorno, 1)
-		cuadrante.Necesita(Lunes, FranjaDia, PuestoCocinero, 2)
+		cuadrante.Necesita(Lunes, FranjaManana, PuestoHorno, 1)
+		cuadrante.Necesita(Lunes, FranjaManana, PuestoCocinero, 2)
 
 		assert.Equal(t,
 			[]PuestoSinCubrir{
-				{turno: Turno{dia: Lunes, franja: FranjaDia}, puesto: PuestoCocinero, faltan: 2},
-				{turno: Turno{dia: Lunes, franja: FranjaDia}, puesto: PuestoHorno, faltan: 1},
+				{turno: Turno{dia: Lunes, franja: FranjaManana}, puesto: PuestoCocinero, faltan: 2},
+				{turno: Turno{dia: Lunes, franja: FranjaManana}, puesto: PuestoHorno, faltan: 1},
 				{turno: Turno{dia: Lunes, franja: FranjaNoche}, puesto: PuestoTelefono, faltan: 1},
-				{turno: Turno{dia: Domingo, franja: FranjaDia}, puesto: PuestoRepartidor, faltan: 1},
+				{turno: Turno{dia: Domingo, franja: FranjaManana}, puesto: PuestoRepartidor, faltan: 1},
 			},
 			cuadrante.PuestosSinCubrir())
 	})
 }
 
 func TestCuadrar(t *testing.T) {
-	lunesDia := Turno{dia: Lunes, franja: FranjaDia}
-	miercolesDia := Turno{dia: Miercoles, franja: FranjaDia}
+	lunesManana := Turno{dia: Lunes, franja: FranjaManana}
+	miercolesManana := Turno{dia: Miercoles, franja: FranjaManana}
 	sabadoNoche := Turno{dia: Sabado, franja: FranjaNoche}
 
 	t.Run("pone en cada plaza a alguien que sabe ocupar el puesto", func(t *testing.T) {
@@ -75,12 +75,12 @@ func TestCuadrar(t *testing.T) {
 		belen := nuevoTrabajador(t, "Belén", 20, []Puesto{PuestoTelefono})
 		sara := nuevoTrabajador(t, "Sara", 20, []Puesto{PuestoTelefono})
 		cuadrante := NewCuadranteSemanal()
-		cuadrante.Necesita(Lunes, FranjaDia, PuestoTelefono, 1)
-		cuadrante.Necesita(Miercoles, FranjaDia, PuestoTelefono, 1)
+		cuadrante.Necesita(Lunes, FranjaManana, PuestoTelefono, 1)
+		cuadrante.Necesita(Miercoles, FranjaManana, PuestoTelefono, 1)
 
 		cuadrante.Cuadrar([]*Trabajador{sara, belen})
 
-		assert.Equal(t, map[*Trabajador]Puesto{belen: PuestoTelefono}, cuadrante.asignaciones[lunesDia])
-		assert.Equal(t, map[*Trabajador]Puesto{sara: PuestoTelefono}, cuadrante.asignaciones[miercolesDia])
+		assert.Equal(t, map[*Trabajador]Puesto{belen: PuestoTelefono}, cuadrante.asignaciones[lunesManana])
+		assert.Equal(t, map[*Trabajador]Puesto{sara: PuestoTelefono}, cuadrante.asignaciones[miercolesManana])
 	})
 }

@@ -14,7 +14,7 @@ const (
 type Franja string
 
 const (
-	FranjaDia   Franja = "Dia"
+	FranjaManana   Franja = "Mañana"
 	FranjaNoche Franja = "Noche"
 )
 
@@ -25,7 +25,7 @@ type Turno struct {
 
 var diasDeLaSemana = []Dia{Lunes, Miercoles, Jueves, Viernes, Sabado, Domingo}
 
-var franjasDelDia = []Franja{FranjaDia, FranjaNoche}
+var franjasDelDia = []Franja{FranjaManana, FranjaNoche}
 
 func turnosDeLaSemana() []Turno {
 	turnos := make([]Turno, 0, len(diasDeLaSemana)*len(franjasDelDia))
