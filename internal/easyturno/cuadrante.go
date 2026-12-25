@@ -89,12 +89,6 @@ type PuestoSinHabilidad struct {
 	puesto     Puesto
 }
 
-type TrabajadorConExcesoDeHoras struct {
-	trabajador     *Trabajador
-	horasAsignadas uint
-	horasContrato  uint
-}
-
 func (c *CuadranteSemanal) PuestosSinCubrir() []PuestoSinCubrir {
 	var sinCubrir []PuestoSinCubrir
 	for _, turno := range turnosDeLaSemana() {
@@ -170,29 +164,6 @@ func (c *CuadranteSemanal) TrabajadoresSinDescanso() []TrabajadorSinDescanso {
 		}
 	}
 	return sinDescanso
-}
-
-func (c *CuadranteSemanal) TrabajadoresConExcesoDeHoras() []TrabajadorConExcesoDeHoras {
-	var conExceso []TrabajadorConExcesoDeHoras
-	turnos := c.turnosPorTrabajador()
-	for trabajador, turnosAsignados := range turnos {
-		horas := turnosAsignados * horasPorTurno
-		if horas > trabajador.horasMaximasSemanales {
-			conExceso = append(conExceso, TrabajadorConExcesoDeHoras{
-				trabajador:     trabajador,
-				horasAsignadas: horas,
-				horasContrato:  trabajador.horasMaximasSemanales,
-			})
-		}
-	}
-	slices.SortFunc(conExceso, func(a, b TrabajadorConExcesoDeHoras) int {
-		return cmp.Or(
-			cmp.Compare(a.trabajador.nombre, b.trabajador.nombre),
-			cmp.Compare(a.horasAsignadas, b.horasAsignadas),
-			cmp.Compare(a.horasContrato, b.horasContrato),
-		)
-	})
-	return conExceso
 }
 
 func (c *CuadranteSemanal) turnosPorTrabajador() map[*Trabajador]uint {

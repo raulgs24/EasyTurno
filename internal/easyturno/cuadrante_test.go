@@ -126,48 +126,6 @@ func TestTrabajadoresSinDescanso(t *testing.T) {
 	})
 }
 
-func TestTrabajadoresConExcesoDeHoras(t *testing.T) {
-	t.Run("con exactamente sus horas de contrato no hay fallo", func(t *testing.T) {
-		nerea := nuevoTrabajador(t, "Nerea", 2*horasPorTurno, []Puesto{PuestoCocinero})
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Asigna(time.Monday, FranjaDia, nerea, PuestoCocinero)
-		cuadrante.Asigna(time.Tuesday, FranjaDia, nerea, PuestoCocinero)
-
-		assert.Zero(t, cuadrante.TrabajadoresConExcesoDeHoras())
-	})
-
-	t.Run("el turno de día y el de noche del mismo día cuentan como dos turnos", func(t *testing.T) {
-		nerea := nuevoTrabajador(t, "Nerea", horasPorTurno, []Puesto{PuestoHorno})
-		dani := nuevoTrabajador(t, "Dani", horasPorTurno, []Puesto{PuestoCocinero})
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Asigna(time.Monday, FranjaDia, nerea, PuestoHorno)
-		cuadrante.Asigna(time.Monday, FranjaNoche, nerea, PuestoHorno)
-		cuadrante.Asigna(time.Monday, FranjaDia, dani, PuestoCocinero)
-		cuadrante.Asigna(time.Monday, FranjaNoche, dani, PuestoCocinero)
-
-		assert.Equal(t,
-			[]TrabajadorConExcesoDeHoras{
-				{trabajador: dani, horasAsignadas: 2 * horasPorTurno, horasContrato: horasPorTurno},
-				{trabajador: nerea, horasAsignadas: 2 * horasPorTurno, horasContrato: horasPorTurno},
-			},
-			cuadrante.TrabajadoresConExcesoDeHoras())
-	})
-
-	t.Run("si Dani se pasa y Nerea no, solo aparece Dani", func(t *testing.T) {
-		nerea := nuevoTrabajador(t, "Nerea", 2*horasPorTurno, []Puesto{PuestoCocinero})
-		dani := nuevoTrabajador(t, "Dani", horasPorTurno, []Puesto{PuestoCocinero})
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Asigna(time.Monday, FranjaDia, nerea, PuestoCocinero)
-		cuadrante.Asigna(time.Tuesday, FranjaDia, nerea, PuestoCocinero)
-		cuadrante.Asigna(time.Monday, FranjaDia, dani, PuestoCocinero)
-		cuadrante.Asigna(time.Tuesday, FranjaDia, dani, PuestoCocinero)
-
-		assert.Equal(t,
-			[]TrabajadorConExcesoDeHoras{{trabajador: dani, horasAsignadas: 2 * horasPorTurno, horasContrato: horasPorTurno}},
-			cuadrante.TrabajadoresConExcesoDeHoras())
-	})
-}
-
 func TestCuadrar(t *testing.T) {
 	lunesDia := Turno{dia: time.Monday, franja: FranjaDia}
 	martesDia := Turno{dia: time.Tuesday, franja: FranjaDia}
