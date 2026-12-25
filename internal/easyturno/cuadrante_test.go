@@ -74,4 +74,13 @@ func TestCuadrar(t *testing.T) {
 	t.Run("entre quienes pueden, elige al que menos turnos lleva", func(t *testing.T) {
 		belen := nuevoTrabajador(t, "Belén", 20, []Puesto{PuestoTelefono})
 		sara := nuevoTrabajador(t, "Sara", 20, []Puesto{PuestoTelefono})
-		cuadrante :=
+		cuadrante := NewCuadranteSemanal()
+		cuadrante.Necesita(Lunes, FranjaDia, PuestoTelefono, 1)
+		cuadrante.Necesita(Miercoles, FranjaDia, PuestoTelefono, 1)
+
+		cuadrante.Cuadrar([]*Trabajador{sara, belen})
+
+		assert.Equal(t, map[*Trabajador]Puesto{belen: PuestoTelefono}, cuadrante.asignaciones[lunesDia])
+		assert.Equal(t, map[*Trabajador]Puesto{sara: PuestoTelefono}, cuadrante.asignaciones[miercolesDia])
+	})
+}
