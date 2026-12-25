@@ -70,7 +70,7 @@ func (p *Pizzeria) tieneA(nombreCompleto string) bool {
 	})
 }
 
-func (p *Pizzeria) Cuadrar(ausencias Ausencias) (Cuadrante, []PuestoSinCubrir) {
+func (p *Pizzeria) Cuadrar(ausencias Ausencias) (Cuadrante, []PuestoSinCubrir, map[string]int) {
 	cuadrante := make(Cuadrante)
 	var sinCubrir []PuestoSinCubrir
 	for _, turno := range turnosDeLaSemana() {
@@ -78,7 +78,18 @@ func (p *Pizzeria) Cuadrar(ausencias Ausencias) (Cuadrante, []PuestoSinCubrir) {
 		cuadrante[turno] = ocupados
 		sinCubrir = append(sinCubrir, vacios...)
 	}
-	return cuadrante, sinCubrir
+	return cuadrante, sinCubrir, p.porDebajoDelContrato(cuadrante)
+}
+
+func (p *Pizzeria) porDebajoDelContrato(cuadrante Cuadrante) map[string]int {
+	porDebajo := make(map[string]int)
+	for _, trabajador := range p.trabajadores {
+		pendientes := cuadrante.turnosPendientes(trabajador)
+		if pendientes > 0 {
+			porDebajo[trabajador.nombreCompleto] = pendientes
+		}
+	}
+	return porDebajo
 }
 
 func (p *Pizzeria) cubre(turno Turno, ausencias Ausencias, cuadrante Cuadrante) (map[string]Puesto, []PuestoSinCubrir) {
