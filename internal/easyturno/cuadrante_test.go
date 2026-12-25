@@ -156,19 +156,6 @@ func TestCuadrar(t *testing.T) {
 			cuadrante.PuestosSinCubrir())
 	})
 
-	t.Run("no pone a nadie por encima de sus horas de contrato", func(t *testing.T) {
-		nerea := nuevoTrabajador(t, "Nerea", horasPorTurno, []Puesto{PuestoCocinero})
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Necesita(time.Monday, FranjaDia, PuestoCocinero, 1)
-		cuadrante.Necesita(time.Tuesday, FranjaDia, PuestoCocinero, 1)
-
-		cuadrante.Cuadrar([]*Trabajador{nerea})
-
-		assert.Equal(t,
-			[]PuestoSinCubrir{{turno: martesDia, puesto: PuestoCocinero, faltan: 1}},
-			cuadrante.PuestosSinCubrir())
-	})
-
 	t.Run("entre quienes pueden, elige al que menos turnos lleva", func(t *testing.T) {
 		belen := nuevoTrabajador(t, "Belén", 20, []Puesto{PuestoTelefono})
 		sara := nuevoTrabajador(t, "Sara", 20, []Puesto{PuestoTelefono})

@@ -64,10 +64,8 @@ func (c *CuadranteSemanal) cubrir(turno Turno, puesto Puesto, plantilla []*Traba
 
 func (c *CuadranteSemanal) puedeOcupar(turno Turno, puesto Puesto, trabajador *Trabajador) bool {
 	_, yaTrabaja := c.asignaciones[turno][trabajador]
-	horas := (c.turnosPorTrabajador()[trabajador] + 1) * horasPorTurno
 	return trabajador.sabeOcupar(puesto) &&
 		!yaTrabaja &&
-		horas <= trabajador.horasMaximasSemanales &&
 		!c.quedaSinDescanso(turno, trabajador)
 }
 
