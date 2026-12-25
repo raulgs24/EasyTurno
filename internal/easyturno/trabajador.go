@@ -19,21 +19,21 @@ func (e *TrabajadorInvalidoError) Error() string {
 }
 
 type Trabajador struct {
-	nombre           string
+	nombreCompleto   string
 	turnosDeContrato uint
 	habilidades      map[Puesto]struct{}
 }
 
-func NewTrabajador(nombre string, turnosDeContrato uint, habilidades []Puesto) (*Trabajador, error) {
+func NewTrabajador(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) (*Trabajador, error) {
 	if turnosDeContrato == 0 {
-		return nil, &TrabajadorInvalidoError{Nombre: nombre, Motivo: MotivoSinTurnosContrato}
+		return nil, &TrabajadorInvalidoError{Nombre: nombreCompleto, Motivo: MotivoSinTurnosContrato}
 	}
 	if len(habilidades) == 0 {
-		return nil, &TrabajadorInvalidoError{Nombre: nombre, Motivo: MotivoSinPuestos}
+		return nil, &TrabajadorInvalidoError{Nombre: nombreCompleto, Motivo: MotivoSinPuestos}
 	}
 
 	trabajador := &Trabajador{
-		nombre:           nombre,
+		nombreCompleto:   nombreCompleto,
 		turnosDeContrato: turnosDeContrato,
 		habilidades:      make(map[Puesto]struct{}, len(habilidades)),
 	}

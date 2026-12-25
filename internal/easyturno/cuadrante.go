@@ -54,7 +54,7 @@ func (c *CuadranteSemanal) cubrir(turno Turno, puesto Puesto, plantilla []*Traba
 		}
 		turnos := c.turnosPorTrabajador()
 		elegido := slices.MinFunc(candidatos, func(a, b *Trabajador) int {
-			return cmp.Or(cmp.Compare(turnos[a], turnos[b]), cmp.Compare(a.nombre, b.nombre))
+			return cmp.Or(cmp.Compare(turnos[a], turnos[b]), cmp.Compare(a.nombreCompleto, b.nombreCompleto))
 		})
 		c.asignar(turno, elegido, puesto)
 	}

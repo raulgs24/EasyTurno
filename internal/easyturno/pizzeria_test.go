@@ -56,7 +56,7 @@ func TestDaDeAlta(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t,
 			[]Trabajador{{
-				nombre:           "Daniel Pérez Ruiz",
+				nombreCompleto:   "Daniel Pérez Ruiz",
 				turnosDeContrato: 5,
 				habilidades:      map[Puesto]struct{}{PuestoCocinero: {}},
 			}},
