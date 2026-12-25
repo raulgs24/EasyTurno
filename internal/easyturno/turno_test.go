@@ -26,3 +26,25 @@ func TestTurnosDeLaSemana(t *testing.T) {
 			turnosDeLaSemana())
 	})
 }
+
+func TestEsNocheDeFinDeSemana(t *testing.T) {
+	t.Run("el viernes por la noche lo es", func(t *testing.T) {
+		assert.True(t, Turno{dia: Viernes, franja: FranjaNoche}.esNocheDeFinDeSemana())
+	})
+
+	t.Run("el sábado por la noche lo es", func(t *testing.T) {
+		assert.True(t, Turno{dia: Sabado, franja: FranjaNoche}.esNocheDeFinDeSemana())
+	})
+
+	t.Run("el domingo por la noche lo es", func(t *testing.T) {
+		assert.True(t, Turno{dia: Domingo, franja: FranjaNoche}.esNocheDeFinDeSemana())
+	})
+
+	t.Run("el jueves por la noche no, porque es entre semana", func(t *testing.T) {
+		assert.False(t, Turno{dia: Jueves, franja: FranjaNoche}.esNocheDeFinDeSemana())
+	})
+
+	t.Run("el sábado por la mañana no, porque las mañanas son todas iguales", func(t *testing.T) {
+		assert.False(t, Turno{dia: Sabado, franja: FranjaManana}.esNocheDeFinDeSemana())
+	})
+}

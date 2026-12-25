@@ -1,5 +1,7 @@
 package easyturno
 
+import "slices"
+
 type Dia string
 
 const (
@@ -14,8 +16,8 @@ const (
 type Franja string
 
 const (
-	FranjaManana   Franja = "Mañana"
-	FranjaNoche Franja = "Noche"
+	FranjaManana Franja = "Mañana"
+	FranjaNoche  Franja = "Noche"
 )
 
 type Turno struct {
@@ -24,6 +26,8 @@ type Turno struct {
 }
 
 var diasDeLaSemana = []Dia{Lunes, Miercoles, Jueves, Viernes, Sabado, Domingo}
+
+var diasDeFinDeSemana = []Dia{Viernes, Sabado, Domingo}
 
 var franjasDelDia = []Franja{FranjaManana, FranjaNoche}
 
@@ -35,4 +39,8 @@ func turnosDeLaSemana() []Turno {
 		}
 	}
 	return turnos
+}
+
+func (t Turno) esNocheDeFinDeSemana() bool {
+	return t.franja == FranjaNoche && slices.Contains(diasDeFinDeSemana, t.dia)
 }
