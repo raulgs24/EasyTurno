@@ -173,4 +173,24 @@ func TestPizzeriaCuadrar(t *testing.T) {
 			map[string]Puesto{"Sara Vega Luna": PuestoHorno, "Daniel Pérez Ruiz": PuestoCocinero},
 			cuadrante[lunesManana])
 	})
+
+	t.Run("a un extra no lo pone el lunes por la mañana aunque falte gente", func(t *testing.T) {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoRepartidor: 1})
+		assert.NoError(t, pizzeria.DaDeAltaExtra("Lucía Moreno Gil", 3, []Puesto{PuestoRepartidor}))
+
+		cuadrante := pizzeria.Cuadrar()
+
+		assert.Equal(t, map[string]Puesto{}, cuadrante[lunesManana])
+	})
+
+	t.Run("a un extra sí lo pone el viernes por la noche", func(t *testing.T) {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoRepartidor: 1})
+		assert.NoError(t, pizzeria.DaDeAltaExtra("Lucía Moreno Gil", 3, []Puesto{PuestoRepartidor}))
+
+		cuadrante := pizzeria.Cuadrar()
+
+		assert.Equal(t,
+			map[string]Puesto{"Lucía Moreno Gil": PuestoRepartidor},
+			cuadrante[Turno{dia: Viernes, franja: FranjaNoche}])
+	})
 }
