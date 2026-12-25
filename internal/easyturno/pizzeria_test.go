@@ -122,3 +122,43 @@ func TestDaDeAltaExtra(t *testing.T) {
 		assert.Equal(t, 1, len(pizzeria.trabajadores))
 	})
 }
+
+func pizzeriaQueNecesita(t *testing.T, demanda Demanda) *Pizzeria {
+	t.Helper()
+	pizzeria, err := NewPizzeria(demanda, demanda)
+	assert.NoError(t, err)
+	return pizzeria
+}
+
+func TestPizzeriaCuadrar(t *testing.T) {
+	lunesManana := Turno{dia: Lunes, franja: FranjaManana}
+
+	t.Run("en el horno pone a quien sabe ocuparlo", func(t *testing.T) {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoHorno: 1})
+		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
+		assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 5, []Puesto{PuestoHorno}))
+
+		cuadrante := pizzeria.Cuadrar()
+
+		assert.Equal(t, map[string]Puesto{"Yeni Castro Mora": PuestoHorno}, cuadrante[lunesManana])
+	})
+
+	t.Run("no pone a más gente de la que hace falta", func(t *testing.T) {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoHorno: 1})
+		assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 5, []Puesto{PuestoHorno}))
+		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 5, []Puesto{PuestoHorno}))
+
+		cuadrante := pizzeria.Cuadrar()
+
+		assert.Equal(t, 1, len(cuadrante[lunesManana]))
+	})
+
+	t.Run("nadie ocupa dos puestos en el mismo turno", func(t *testing.T) {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1, PuestoHorno: 1})
+		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 5, []Puesto{PuestoCocinero, PuestoHorno}))
+
+		cuadrante := pizzeria.Cuadrar()
+
+		assert.Equal(t, map[string]Puesto{"Sara Vega Luna": PuestoCocinero}, cuadrante[lunesManana])
+	})
+}

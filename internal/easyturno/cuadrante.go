@@ -5,6 +5,8 @@ import (
 	"slices"
 )
 
+type Cuadrante map[Turno]map[string]Puesto
+
 type CuadranteSemanal struct {
 	plazas       map[Turno]map[Puesto]uint
 	asignaciones map[Turno]map[*Trabajador]Puesto
