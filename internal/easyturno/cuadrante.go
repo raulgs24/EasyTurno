@@ -148,6 +148,7 @@ func (c *CuadranteSemanal) trabajadoresDelTurno(turno Turno) []*Trabajador {
 		)
 	})
 }
+
 type TrabajadorSinDescanso struct {
 	trabajador   *Trabajador
 	noche        Turno

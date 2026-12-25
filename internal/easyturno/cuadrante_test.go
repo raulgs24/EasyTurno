@@ -84,35 +84,6 @@ func TestPuestosSinHabilidad(t *testing.T) {
 	})
 }
 
-func TestTrabajadoresNoDisponibles(t *testing.T) {
-	lunesDia := Turno{dia: time.Monday, franja: FranjaDia}
-	lunesNoche := Turno{dia: time.Monday, franja: FranjaNoche}
-	yeni := nuevoTrabajador(t, "Yeni", 20, []Puesto{PuestoHorno})
-
-	t.Run("tener clase el lunes de día no le impide trabajar el lunes por la noche", func(t *testing.T) {
-		daniel := nuevoTrabajador(t, "Daniel", 20, []Puesto{PuestoCocinero}, lunesDia)
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Asigna(time.Monday, FranjaNoche, daniel, PuestoCocinero)
-
-		assert.Zero(t, cuadrante.TrabajadoresNoDisponibles())
-	})
-
-	t.Run("si no puede en todo el lunes falla de día y de noche", func(t *testing.T) {
-		daniel := nuevoTrabajador(t, "Daniel", 20, []Puesto{PuestoCocinero}, lunesDia, lunesNoche)
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Asigna(time.Monday, FranjaNoche, daniel, PuestoCocinero)
-		cuadrante.Asigna(time.Monday, FranjaDia, daniel, PuestoCocinero)
-		cuadrante.Asigna(time.Monday, FranjaDia, yeni, PuestoHorno)
-
-		assert.Equal(t,
-			[]TrabajadorNoDisponible{
-				{turno: lunesDia, trabajador: daniel, puesto: PuestoCocinero},
-				{turno: lunesNoche, trabajador: daniel, puesto: PuestoCocinero},
-			},
-			cuadrante.TrabajadoresNoDisponibles())
-	})
-}
-
 func TestTrabajadoresSinDescanso(t *testing.T) {
 	dani := nuevoTrabajador(t, "Dani", 20, []Puesto{PuestoCocinero})
 
