@@ -1,8 +1,14 @@
 package easyturno
 
-import (
-	"fmt"
-	"time"
+type Dia string
+
+const (
+	Lunes     Dia = "Lunes"
+	Miercoles Dia = "Miércoles"
+	Jueves    Dia = "Jueves"
+	Viernes   Dia = "Viernes"
+	Sabado    Dia = "Sábado"
+	Domingo   Dia = "Domingo"
 )
 
 type Franja string
@@ -13,14 +19,11 @@ const (
 )
 
 type Turno struct {
-	dia    time.Weekday
+	dia    Dia
 	franja Franja
 }
 
-var diasDeLaSemana = []time.Weekday{
-	time.Monday, time.Tuesday, time.Wednesday, time.Thursday,
-	time.Friday, time.Saturday, time.Sunday,
-}
+var diasDeLaSemana = []Dia{Lunes, Miercoles, Jueves, Viernes, Sabado, Domingo}
 
 var franjasDelDia = []Franja{FranjaDia, FranjaNoche}
 
@@ -32,23 +35,4 @@ func turnosDeLaSemana() []Turno {
 		}
 	}
 	return turnos
-}
-
-var nombresDeLosDias = map[time.Weekday]string{
-	time.Monday:    "Lunes",
-	time.Tuesday:   "Martes",
-	time.Wednesday: "Miércoles",
-	time.Thursday:  "Jueves",
-	time.Friday:    "Viernes",
-	time.Saturday:  "Sábado",
-	time.Sunday:    "Domingo",
-}
-
-var nombresDeLasFranjas = map[Franja]string{
-	FranjaDia:   "día",
-	FranjaNoche: "noche",
-}
-
-func (t Turno) String() string {
-	return fmt.Sprintf("%s %s", nombresDeLosDias[t.dia], nombresDeLasFranjas[t.franja])
 }

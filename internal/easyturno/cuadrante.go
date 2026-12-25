@@ -3,7 +3,6 @@ package easyturno
 import (
 	"cmp"
 	"slices"
-	"time"
 )
 
 type CuadranteSemanal struct {
@@ -18,7 +17,7 @@ func NewCuadranteSemanal() *CuadranteSemanal {
 	}
 }
 
-func (c *CuadranteSemanal) Necesita(dia time.Weekday, franja Franja, puesto Puesto, personas uint) {
+func (c *CuadranteSemanal) Necesita(dia Dia, franja Franja, puesto Puesto, personas uint) {
 	turno := Turno{dia: dia, franja: franja}
 	if c.plazas[turno] == nil {
 		c.plazas[turno] = make(map[Puesto]uint)
@@ -26,7 +25,7 @@ func (c *CuadranteSemanal) Necesita(dia time.Weekday, franja Franja, puesto Pues
 	c.plazas[turno][puesto] = personas
 }
 
-func (c *CuadranteSemanal) Asigna(dia time.Weekday, franja Franja, trabajador *Trabajador, puesto Puesto) {
+func (c *CuadranteSemanal) Asigna(dia Dia, franja Franja, trabajador *Trabajador, puesto Puesto) {
 	c.asignar(Turno{dia: dia, franja: franja}, trabajador, puesto)
 }
 
