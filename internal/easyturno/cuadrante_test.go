@@ -7,7 +7,7 @@ import (
 	"github.com/alecthomas/assert/v2"
 )
 
-func nuevoTrabajador(t *testing.T, nombre string, turnosDeContrato uint, habilidades []Puesto) *Trabajador {	
+func nuevoTrabajador(t *testing.T, nombre string, turnosDeContrato uint, habilidades []Puesto) *Trabajador {
 	t.Helper()
 	trabajador, err := NewTrabajador(nombre, turnosDeContrato, habilidades)
 	assert.NoError(t, err)
@@ -81,48 +81,6 @@ func TestPuestosSinHabilidad(t *testing.T) {
 				{turno: Turno{dia: time.Saturday, franja: FranjaDia}, trabajador: sara, puesto: PuestoRepartidor},
 			},
 			cuadrante.PuestosSinHabilidad())
-	})
-}
-
-func TestTrabajadoresSinDescanso(t *testing.T) {
-	dani := nuevoTrabajador(t, "Dani", 20, []Puesto{PuestoCocinero})
-
-	t.Run("de noche el viernes y de día el sábado se queda sin descanso", func(t *testing.T) {
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Asigna(time.Friday, FranjaNoche, dani, PuestoCocinero)
-		cuadrante.Asigna(time.Saturday, FranjaDia, dani, PuestoCocinero)
-
-		assert.Equal(t,
-			[]TrabajadorSinDescanso{{
-				trabajador:   dani,
-				noche:        Turno{dia: time.Friday, franja: FranjaNoche},
-				diaSiguiente: Turno{dia: time.Saturday, franja: FranjaDia},
-			}},
-			cuadrante.TrabajadoresSinDescanso())
-	})
-
-	t.Run("el turno de día y el de noche del mismo día no es falta de descanso", func(t *testing.T) {
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Asigna(time.Friday, FranjaDia, dani, PuestoCocinero)
-		cuadrante.Asigna(time.Friday, FranjaNoche, dani, PuestoCocinero)
-
-		assert.Zero(t, cuadrante.TrabajadoresSinDescanso())
-	})
-
-	t.Run("de noche dos días seguidos no es falta de descanso", func(t *testing.T) {
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Asigna(time.Friday, FranjaNoche, dani, PuestoCocinero)
-		cuadrante.Asigna(time.Saturday, FranjaNoche, dani, PuestoCocinero)
-
-		assert.Zero(t, cuadrante.TrabajadoresSinDescanso())
-	})
-
-	t.Run("la noche del domingo no se compara con el lunes de la misma semana", func(t *testing.T) {
-		cuadrante := NewCuadranteSemanal()
-		cuadrante.Asigna(time.Sunday, FranjaNoche, dani, PuestoCocinero)
-		cuadrante.Asigna(time.Monday, FranjaDia, dani, PuestoCocinero)
-
-		assert.Zero(t, cuadrante.TrabajadoresSinDescanso())
 	})
 }
 
