@@ -148,29 +148,6 @@ func (c *CuadranteSemanal) trabajadoresDelTurno(turno Turno) []*Trabajador {
 		)
 	})
 }
-
-type TrabajadorNoDisponible struct {
-	turno      Turno
-	trabajador *Trabajador
-	puesto     Puesto
-}
-
-func (c *CuadranteSemanal) TrabajadoresNoDisponibles() []TrabajadorNoDisponible {
-	var noDisponibles []TrabajadorNoDisponible
-	for _, turno := range turnosDeLaSemana() {
-		for _, trabajador := range c.trabajadoresDelTurno(turno) {
-			if !trabajador.disponible(turno) {
-				noDisponibles = append(noDisponibles, TrabajadorNoDisponible{
-					turno:      turno,
-					trabajador: trabajador,
-					puesto:     c.asignaciones[turno][trabajador],
-				})
-			}
-		}
-	}
-	return noDisponibles
-}
-
 type TrabajadorSinDescanso struct {
 	trabajador   *Trabajador
 	noche        Turno
