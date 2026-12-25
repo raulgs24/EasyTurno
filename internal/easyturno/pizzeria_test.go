@@ -239,3 +239,29 @@ func TestPuestosQueNoSePuedenCubrir(t *testing.T) {
 		assert.Zero(t, sinCubrir)
 	})
 }
+
+func TestRepartoDeTurnos(t *testing.T) {
+	lunesManana := Turno{dia: Lunes, franja: FranjaManana}
+	lunesNoche := Turno{dia: Lunes, franja: FranjaNoche}
+
+	t.Run("da el turno a quien más le falta para llegar a su contrato", func(t *testing.T) {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoHorno: 1})
+		assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 2, []Puesto{PuestoHorno}))
+		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 5, []Puesto{PuestoHorno}))
+
+		cuadrante, _ := pizzeria.Cuadrar(Ausencias{})
+
+		assert.Equal(t, map[string]Puesto{"Sara Vega Luna": PuestoHorno}, cuadrante[lunesManana])
+	})
+
+	t.Run("con el mismo contrato, quien ya ha trabajado deja paso a la otra", func(t *testing.T) {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoHorno: 1})
+		assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 5, []Puesto{PuestoHorno}))
+		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 5, []Puesto{PuestoHorno}))
+
+		cuadrante, _ := pizzeria.Cuadrar(Ausencias{})
+
+		assert.Equal(t, map[string]Puesto{"Yeni Castro Mora": PuestoHorno}, cuadrante[lunesManana])
+		assert.Equal(t, map[string]Puesto{"Sara Vega Luna": PuestoHorno}, cuadrante[lunesNoche])
+	})
+}

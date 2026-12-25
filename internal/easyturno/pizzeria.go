@@ -74,18 +74,19 @@ func (p *Pizzeria) Cuadrar(ausencias Ausencias) (Cuadrante, []PuestoSinCubrir) {
 	cuadrante := make(Cuadrante)
 	var sinCubrir []PuestoSinCubrir
 	for _, turno := range turnosDeLaSemana() {
-		ocupados, vacios := p.cubre(turno, ausencias)
+		ocupados, vacios := p.cubre(turno, ausencias, cuadrante)
 		cuadrante[turno] = ocupados
 		sinCubrir = append(sinCubrir, vacios...)
 	}
 	return cuadrante, sinCubrir
 }
 
-func (p *Pizzeria) cubre(turno Turno, ausencias Ausencias) (map[string]Puesto, []PuestoSinCubrir) {
+func (p *Pizzeria) cubre(turno Turno, ausencias Ausencias, cuadrante Cuadrante) (map[string]Puesto, []PuestoSinCubrir) {
 	ocupados := make(map[string]Puesto)
 	var vacios []PuestoSinCubrir
 	demanda := p.demandaDe(turno)
 	disponibles := p.disponibles(turno, ausencias)
+	cuadrante.ordenaPorTurnosPendientes(disponibles)
 	for _, puesto := range puestosDelLocal {
 		faltan := cubrePlazas(puesto, demanda[puesto], disponibles, ocupados)
 		if faltan > 0 {
