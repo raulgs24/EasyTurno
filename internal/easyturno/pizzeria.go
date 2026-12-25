@@ -45,7 +45,7 @@ func (p *Pizzeria) DaDeAlta(nombreCompleto string, turnosDeContrato uint, habili
 	if err != nil {
 		return err
 	}
-	return p.guarda(*trabajador)
+	return p.guarda(trabajador)
 }
 
 func (p *Pizzeria) DaDeAltaExtra(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) error {
@@ -53,7 +53,7 @@ func (p *Pizzeria) DaDeAltaExtra(nombreCompleto string, turnosDeContrato uint, h
 	if err != nil {
 		return err
 	}
-	return p.guarda(*extra)
+	return p.guarda(extra)
 }
 
 func (p *Pizzeria) guarda(trabajador Trabajador) error {

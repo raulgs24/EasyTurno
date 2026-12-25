@@ -25,15 +25,15 @@ type Trabajador struct {
 	extra            bool
 }
 
-func NewTrabajador(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) (*Trabajador, error) {
+func NewTrabajador(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) (Trabajador, error) {
 	if turnosDeContrato == 0 {
-		return nil, &TrabajadorInvalidoError{Nombre: nombreCompleto, Motivo: MotivoSinTurnosContrato}
+		return Trabajador{}, &TrabajadorInvalidoError{Nombre: nombreCompleto, Motivo: MotivoSinTurnosContrato}
 	}
 	if len(habilidades) == 0 {
-		return nil, &TrabajadorInvalidoError{Nombre: nombreCompleto, Motivo: MotivoSinPuestos}
+		return Trabajador{}, &TrabajadorInvalidoError{Nombre: nombreCompleto, Motivo: MotivoSinPuestos}
 	}
 
-	trabajador := &Trabajador{
+	trabajador := Trabajador{
 		nombreCompleto:   nombreCompleto,
 		turnosDeContrato: turnosDeContrato,
 		habilidades:      make(map[Puesto]struct{}, len(habilidades)),
@@ -44,20 +44,20 @@ func NewTrabajador(nombreCompleto string, turnosDeContrato uint, habilidades []P
 	return trabajador, nil
 }
 
-func NewExtra(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) (*Trabajador, error) {
+func NewExtra(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) (Trabajador, error) {
 	trabajador, err := NewTrabajador(nombreCompleto, turnosDeContrato, habilidades)
 	if err != nil {
-		return nil, err
+		return Trabajador{}, err
 	}
 	trabajador.extra = true
 	return trabajador, nil
 }
 
-func (t *Trabajador) sabeOcupar(puesto Puesto) bool {
+func (t Trabajador) sabeOcupar(puesto Puesto) bool {
 	_, sabe := t.habilidades[puesto]
 	return sabe
 }
 
-func (t *Trabajador) puedeTrabajar(turno Turno) bool {
+func (t Trabajador) puedeTrabajar(turno Turno) bool {
 	return !t.extra || turno.esNocheDeFinDeSemana()
 }
