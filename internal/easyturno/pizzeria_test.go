@@ -161,4 +161,16 @@ func TestPizzeriaCuadrar(t *testing.T) {
 
 		assert.Equal(t, map[string]Puesto{"Sara Vega Luna": PuestoCocinero}, cuadrante[lunesManana])
 	})
+
+	t.Run("si Sara sabe cocina y horno y Dani solo cocina, Sara va al horno", func(t *testing.T) {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1, PuestoHorno: 1})
+		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 5, []Puesto{PuestoCocinero, PuestoHorno}))
+		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
+
+		cuadrante := pizzeria.Cuadrar()
+
+		assert.Equal(t,
+			map[string]Puesto{"Sara Vega Luna": PuestoHorno, "Daniel Pérez Ruiz": PuestoCocinero},
+			cuadrante[lunesManana])
+	})
 }

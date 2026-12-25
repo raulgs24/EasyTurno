@@ -70,7 +70,6 @@ func (p *Pizzeria) tieneA(nombreCompleto string) bool {
 	})
 }
 
-
 func (p *Pizzeria) Cuadrar() Cuadrante {
 	cuadrante := make(Cuadrante)
 	for _, turno := range turnosDeLaSemana() {
@@ -84,18 +83,24 @@ func (p *Pizzeria) cubre(turno Turno) map[string]Puesto {
 	demanda := p.demandaDe(turno)
 	for _, puesto := range puestosDelLocal {
 		for range demanda[puesto] {
-			p.ocupa(puesto, ocupados)
+			p.ocupa(puesto, ocupados, make(map[string]bool))
 		}
 	}
 	return ocupados
 }
 
-func (p *Pizzeria) ocupa(puesto Puesto, ocupados map[string]Puesto) {
+func (p *Pizzeria) ocupa(puesto Puesto, ocupados map[string]Puesto, yaProbados map[string]bool) bool {
 	for _, trabajador := range p.trabajadores {
-		_, ocupado := ocupados[trabajador.nombreCompleto]
-		if !ocupado && trabajador.sabeOcupar(puesto) {
-			ocupados[trabajador.nombreCompleto] = puesto
-			return
+		nombre := trabajador.nombreCompleto
+		if yaProbados[nombre] || !trabajador.sabeOcupar(puesto) {
+			continue
+		}
+		yaProbados[nombre] = true
+		puestoActual, ocupado := ocupados[nombre]
+		if !ocupado || p.ocupa(puestoActual, ocupados, yaProbados) {
+			ocupados[nombre] = puesto
+			return true
 		}
 	}
+	return false
 }
