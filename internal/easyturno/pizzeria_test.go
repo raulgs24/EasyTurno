@@ -138,7 +138,7 @@ func TestPizzeriaCuadrar(t *testing.T) {
 		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
 		assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 5, []Puesto{PuestoHorno}))
 
-		cuadrante := pizzeria.Cuadrar()
+		cuadrante := pizzeria.Cuadrar(Ausencias{})
 
 		assert.Equal(t, map[string]Puesto{"Yeni Castro Mora": PuestoHorno}, cuadrante[lunesManana])
 	})
@@ -148,7 +148,7 @@ func TestPizzeriaCuadrar(t *testing.T) {
 		assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 5, []Puesto{PuestoHorno}))
 		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 5, []Puesto{PuestoHorno}))
 
-		cuadrante := pizzeria.Cuadrar()
+		cuadrante := pizzeria.Cuadrar(Ausencias{})
 
 		assert.Equal(t, 1, len(cuadrante[lunesManana]))
 	})
@@ -157,7 +157,7 @@ func TestPizzeriaCuadrar(t *testing.T) {
 		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1, PuestoHorno: 1})
 		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 5, []Puesto{PuestoCocinero, PuestoHorno}))
 
-		cuadrante := pizzeria.Cuadrar()
+		cuadrante := pizzeria.Cuadrar(Ausencias{})
 
 		assert.Equal(t, map[string]Puesto{"Sara Vega Luna": PuestoCocinero}, cuadrante[lunesManana])
 	})
@@ -167,7 +167,7 @@ func TestPizzeriaCuadrar(t *testing.T) {
 		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 5, []Puesto{PuestoCocinero, PuestoHorno}))
 		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
 
-		cuadrante := pizzeria.Cuadrar()
+		cuadrante := pizzeria.Cuadrar(Ausencias{})
 
 		assert.Equal(t,
 			map[string]Puesto{"Sara Vega Luna": PuestoHorno, "Daniel Pérez Ruiz": PuestoCocinero},
@@ -178,7 +178,7 @@ func TestPizzeriaCuadrar(t *testing.T) {
 		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoRepartidor: 1})
 		assert.NoError(t, pizzeria.DaDeAltaExtra("Lucía Moreno Gil", 3, []Puesto{PuestoRepartidor}))
 
-		cuadrante := pizzeria.Cuadrar()
+		cuadrante := pizzeria.Cuadrar(Ausencias{})
 
 		assert.Equal(t, map[string]Puesto{}, cuadrante[lunesManana])
 	})
@@ -187,10 +187,30 @@ func TestPizzeriaCuadrar(t *testing.T) {
 		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoRepartidor: 1})
 		assert.NoError(t, pizzeria.DaDeAltaExtra("Lucía Moreno Gil", 3, []Puesto{PuestoRepartidor}))
 
-		cuadrante := pizzeria.Cuadrar()
+		cuadrante := pizzeria.Cuadrar(Ausencias{})
 
 		assert.Equal(t,
 			map[string]Puesto{"Lucía Moreno Gil": PuestoRepartidor},
 			cuadrante[Turno{dia: Viernes, franja: FranjaNoche}])
+	})
+
+	t.Run("a quien no puede venir un turno no lo pone en ese turno", func(t *testing.T) {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1})
+		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
+
+		cuadrante := pizzeria.Cuadrar(Ausencias{"Daniel Pérez Ruiz": {lunesManana}})
+
+		assert.Equal(t, map[string]Puesto{}, cuadrante[lunesManana])
+	})
+
+	t.Run("quien falta por la mañana puede venir esa misma noche", func(t *testing.T) {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1})
+		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
+
+		cuadrante := pizzeria.Cuadrar(Ausencias{"Daniel Pérez Ruiz": {lunesManana}})
+
+		assert.Equal(t,
+			map[string]Puesto{"Daniel Pérez Ruiz": PuestoCocinero},
+			cuadrante[Turno{dia: Lunes, franja: FranjaNoche}])
 	})
 }
