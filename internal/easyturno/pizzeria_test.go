@@ -27,15 +27,14 @@ func TestDemandaDe(t *testing.T) {
 	pizzeria, err := NewPizzeria(habitual, nocheFinDeSemana)
 	assert.NoError(t, err)
 
-	t.Run("el viernes por la noche hace falta la gente de fin de semana", func(t *testing.T) {
+	t.Run("las noches de viernes, sábado y domingo hace falta más gente", func(t *testing.T) {
 		assert.Equal(t, nocheFinDeSemana, pizzeria.demandaDe(Turno{dia: Viernes, franja: FranjaNoche}))
+		assert.Equal(t, nocheFinDeSemana, pizzeria.demandaDe(Turno{dia: Sabado, franja: FranjaNoche}))
+		assert.Equal(t, nocheFinDeSemana, pizzeria.demandaDe(Turno{dia: Domingo, franja: FranjaNoche}))
 	})
 
-	t.Run("el lunes por la noche hace falta la gente habitual", func(t *testing.T) {
-		assert.Equal(t, habitual, pizzeria.demandaDe(Turno{dia: Lunes, franja: FranjaNoche}))
-	})
-
-	t.Run("el sábado por la mañana hace falta la gente habitual", func(t *testing.T) {
+	t.Run("el jueves por la noche y el sábado por la mañana, la habitual", func(t *testing.T) {
+		assert.Equal(t, habitual, pizzeria.demandaDe(Turno{dia: Jueves, franja: FranjaNoche}))
 		assert.Equal(t, habitual, pizzeria.demandaDe(Turno{dia: Sabado, franja: FranjaManana}))
 	})
 }
@@ -101,7 +100,6 @@ func TestDaDeAlta(t *testing.T) {
 		assert.Equal(t, 2, len(pizzeria.trabajadores))
 	})
 
-
 }
 
 func TestDaDeAltaExtra(t *testing.T) {
@@ -131,7 +129,6 @@ func TestDaDeAltaExtra(t *testing.T) {
 		assert.Equal(t, 1, len(pizzeria.trabajadores))
 	})
 
-	
 }
 
 func pizzeriaQueNecesita(t *testing.T, demanda Demanda) *Pizzeria {
@@ -296,4 +293,3 @@ func TestTurnosQueFaltanParaElContrato(t *testing.T) {
 		assert.Equal(t, map[string]int{}, porDebajo)
 	})
 }
-
