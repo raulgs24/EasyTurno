@@ -41,7 +41,7 @@ func (p *Pizzeria) demandaDe(turno Turno) Demanda {
 }
 
 func (p *Pizzeria) DaDeAlta(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) error {
-	trabajador, err := NewTrabajador(nombreCompleto, turnosDeContrato, habilidades)
+	trabajador, err := newTrabajador(nombreCompleto, turnosDeContrato, habilidades)
 	if err != nil {
 		return err
 	}
@@ -49,7 +49,7 @@ func (p *Pizzeria) DaDeAlta(nombreCompleto string, turnosDeContrato uint, habili
 }
 
 func (p *Pizzeria) DaDeAltaExtra(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) error {
-	extra, err := NewExtra(nombreCompleto, turnosDeContrato, habilidades)
+	extra, err := newExtra(nombreCompleto, turnosDeContrato, habilidades)
 	if err != nil {
 		return err
 	}

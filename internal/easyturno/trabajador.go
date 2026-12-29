@@ -25,7 +25,7 @@ type Trabajador struct {
 	extra            bool
 }
 
-func NewTrabajador(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) (Trabajador, error) {
+func newTrabajador(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) (Trabajador, error) {
 	if turnosDeContrato == 0 {
 		return Trabajador{}, &TrabajadorInvalidoError{Nombre: nombreCompleto, Motivo: MotivoSinTurnosContrato}
 	}
@@ -44,8 +44,8 @@ func NewTrabajador(nombreCompleto string, turnosDeContrato uint, habilidades []P
 	return trabajador, nil
 }
 
-func NewExtra(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) (Trabajador, error) {
-	trabajador, err := NewTrabajador(nombreCompleto, turnosDeContrato, habilidades)
+func newExtra(nombreCompleto string, turnosDeContrato uint, habilidades []Puesto) (Trabajador, error) {
+	trabajador, err := newTrabajador(nombreCompleto, turnosDeContrato, habilidades)
 	if err != nil {
 		return Trabajador{}, err
 	}
