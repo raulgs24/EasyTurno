@@ -46,12 +46,15 @@ Como opciones tendremos en cuenta [testing](https://pkg.go.dev/testing), [goblin
 Tras hacer la prueba con hyperfine se obtienen los siguientes resultados:
 ![Hyperfine de los tiempos del framework](../img/Objetivo-4/tiempos-framework.png)
 
-Tras ver estos datos, se puede ver que testing (121,3 ± 4,2 ms) ,goblin (122,0 ± 6,8 ms) y GoConvey (133,2 ± 10,8 ms) empatan y Ginkgo (301,7 ± 5,6 ms) se queda fuera.
+Tras ver estos datos, se puede ver que testing (367,5 ± 31,1 ms) ,goblin (374,5 ± 28,0 ms) y GoConvey (387,5 ± 16,0 ms) empatan y Ginkgo (977,5 ± 59,2 ms) se queda fuera.
 
 ### Elección
 
-Optaré por elegir testing, ya que sigue el estándar de Go (goblin y GoConvey añaden su propia forma para escribir tests).
+Al hacer pruebas, si un test falla, con goblin se queda bloqueado 5 segundos, al haber elegido la biblioteca alecthomas/assert, por lo que elijo entre GoConvey y testing.
 
+Estas son equivalentes en tiempo así que vale cualquiera de las dos, por lo que elijo GoConvey.
+
+![Hyperfine con test fallido](../img/Objetivo-4/framework-test-fail.png)
 
 ## Herramienta de test
 
@@ -63,7 +66,6 @@ Al igual que en el resto de secciones, comprobaremos lo que tarda cada herramien
 ### Opciones
 Como opciones tenemos [go test](https://pkg.go.dev/cmd/go#hdr-Test_packages) y [ginkgo](https://github.com/onsi/ginkgo)
 
-Existen más herramientas como gotestsum, richgo y similares, pero no se consideran como alternativas ya que llaman a go test por debajo haciendo que solo cambie como se muestra la salida.
 
 ![Hyperfine con los tiempos de las herramientas](../img/Objetivo-4/tiempos-herrramientas.png)
 
