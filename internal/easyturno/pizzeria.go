@@ -142,4 +142,3 @@ func ocupa(puesto Puesto, disponibles []Trabajador, ocupados map[string]Puesto, 
 	}
 	return false
 }
-
