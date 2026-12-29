@@ -4,23 +4,25 @@ import (
 	"testing"
 
 	"github.com/alecthomas/assert/v2"
+	"github.com/smartystreets/goconvey/convey"
 )
 
-func TestNewPizzeria(t *testing.T) {
-	demanda := Demanda{PuestoCocinero: 1}
-
-	t.Run("sin la gente habitual no se puede crear", func(t *testing.T) {
-		_, err := NewPizzeria(nil, demanda)
+func TestSinLaGenteHabitualNoHayPizzeria(t *testing.T) {
+	convey.Convey("Sin la gente habitual no se puede crear la pizzería", t, func() {
+		_, err := NewPizzeria(nil, Demanda{PuestoCocinero: 1})
 
 		assert.IsError(t, err, ErrSinDemandaHabitual)
 	})
+}
 
-	t.Run("sin la gente de las noches de fin de semana no se puede crear", func(t *testing.T) {
-		_, err := NewPizzeria(demanda, nil)
+func TestSinLaGenteDeFinDeSemanaNoHayPizzeria(t *testing.T) {
+	convey.Convey("Sin la gente de las noches de fin de semana no se puede crear la pizzería", t, func() {
+		_, err := NewPizzeria(Demanda{PuestoCocinero: 1}, nil)
 
 		assert.IsError(t, err, ErrSinDemandaNocheFinDeSemana)
 	})
 }
+
 func TestDemandaDe(t *testing.T) {
 	habitual := Demanda{PuestoCocinero: 3, PuestoHorno: 1, PuestoTelefono: 1, PuestoRepartidor: 4}
 	nocheFinDeSemana := Demanda{PuestoCocinero: 6, PuestoHorno: 1, PuestoTelefono: 2, PuestoRepartidor: 5}
