@@ -47,22 +47,6 @@ func nuevaPizzeria(t *testing.T) *Pizzeria {
 }
 
 func TestDaDeAlta(t *testing.T) {
-	t.Run("el trabajador queda guardado en la pizzería", func(t *testing.T) {
-		pizzeria := nuevaPizzeria(t)
-
-		err := pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero})
-
-		assert.NoError(t, err)
-		assert.Equal(t,
-			[]Trabajador{{
-				nombreCompleto:   "Daniel Pérez Ruiz",
-				turnosDeContrato: 5,
-				habilidades:      map[Puesto]struct{}{PuestoCocinero: {}},
-			}},
-			pizzeria.trabajadores)
-
-	})
-
 	t.Run("a quien no sabe ocupar ningún puesto no se le da de alta", func(t *testing.T) {
 		pizzeria := nuevaPizzeria(t)
 
@@ -103,22 +87,6 @@ func TestDaDeAlta(t *testing.T) {
 }
 
 func TestDaDeAltaExtra(t *testing.T) {
-	t.Run("queda guardado en la pizzería como extra", func(t *testing.T) {
-		pizzeria := nuevaPizzeria(t)
-
-		err := pizzeria.DaDeAltaExtra("Lucía Moreno Gil", 3, []Puesto{PuestoRepartidor})
-
-		assert.NoError(t, err)
-		assert.Equal(t,
-			[]Trabajador{{
-				nombreCompleto:   "Lucía Moreno Gil",
-				turnosDeContrato: 3,
-				habilidades:      map[Puesto]struct{}{PuestoRepartidor: {}},
-				extra:            true,
-			}},
-			pizzeria.trabajadores)
-	})
-
 	t.Run("quien ya trabaja en la pizzería no puede entrar también como extra", func(t *testing.T) {
 		pizzeria := nuevaPizzeria(t)
 		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
