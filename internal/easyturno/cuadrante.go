@@ -26,9 +26,3 @@ func (c Cuadrante) ordenaPorTurnosPendientes(trabajadores []Trabajador) {
 		return cmp.Compare(c.turnosPendientes(b), c.turnosPendientes(a))
 	})
 }
-
-type PuestoSinCubrir struct {
-	turno  Turno
-	puesto Puesto
-	faltan uint
-}
