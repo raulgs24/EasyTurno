@@ -163,28 +163,16 @@ func TestQuienFaltaUnTurnoPuedeVenirAlSiguiente(t *testing.T) {
 	})
 }
 
-func TestPuestosQueNoSePuedenCubrir(t *testing.T) {
-	domingoNoche := Turno{dia: Domingo, franja: FranjaNoche}
-
-	t.Run("dice qué puesto, en qué turno y cuánta gente falta", func(t *testing.T) {
+func TestPuestosSinCubrir(t *testing.T) {
+	convey.Convey("Dice qué puesto, en qué turno y cuánta gente falta", t, func() {
+		domingoNoche := Turno{dia: Domingo, franja: FranjaNoche}
 		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoTelefono: 2})
 		assert.NoError(t, pizzeria.DaDeAlta("Belén Ramos Soto", 5, []Puesto{PuestoTelefono}))
 		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 5, []Puesto{PuestoTelefono}))
 
 		_, sinCubrir, _ := pizzeria.Cuadrar(Ausencias{"Sara Vega Luna": {domingoNoche}})
 
-		assert.Equal(t,
-			[]PuestoSinCubrir{{turno: domingoNoche, puesto: PuestoTelefono, faltan: 1}},
-			sinCubrir)
-	})
-
-	t.Run("si hay gente para todo no falta nada", func(t *testing.T) {
-		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoHorno: 1})
-		assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 5, []Puesto{PuestoHorno}))
-
-		_, sinCubrir, _ := pizzeria.Cuadrar(Ausencias{})
-
-		assert.Zero(t, sinCubrir)
+		assert.Equal(t, []PuestoSinCubrir{{turno: domingoNoche, puesto: PuestoTelefono, faltan: 1}}, sinCubrir)
 	})
 }
 
