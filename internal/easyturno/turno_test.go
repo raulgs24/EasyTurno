@@ -4,10 +4,11 @@ import (
 	"testing"
 
 	"github.com/alecthomas/assert/v2"
+	"github.com/smartystreets/goconvey/convey"
 )
 
 func TestTurnosDeLaSemana(t *testing.T) {
-	t.Run("hay dos turnos cada día y ninguno el martes", func(t *testing.T) {
+	convey.Convey("Hay dos turnos cada día y ninguno el martes", t, func() {
 		assert.Equal(t,
 			[]Turno{
 				{dia: Lunes, franja: FranjaManana},
