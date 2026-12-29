@@ -72,6 +72,14 @@ func TestDaDeAlta(t *testing.T) {
 		assert.Equal[error](t, &TrabajadorInvalidoError{Nombre: "Daniel Pérez Ruiz", Motivo: MotivoSinPuestos}, err)
 		assert.Zero(t, pizzeria.trabajadores)
 	})
+	t.Run("a quien no tiene turnos de contrato no se le da de alta", func(t *testing.T) {
+		pizzeria := nuevaPizzeria(t)
+
+		err := pizzeria.DaDeAlta("Daniel Pérez Ruiz", 0, []Puesto{PuestoCocinero})
+
+		assert.Equal[error](t, &TrabajadorInvalidoError{Nombre: "Daniel Pérez Ruiz", Motivo: MotivoSinTurnosContrato}, err)
+		assert.Zero(t, pizzeria.trabajadores)
+	})
 
 	t.Run("a la misma persona no se le da de alta dos veces", func(t *testing.T) {
 		pizzeria := nuevaPizzeria(t)
@@ -92,6 +100,7 @@ func TestDaDeAlta(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, 2, len(pizzeria.trabajadores))
 	})
+
 
 }
 
@@ -121,6 +130,8 @@ func TestDaDeAltaExtra(t *testing.T) {
 		assert.IsError(t, err, ErrTrabajadorRepetido)
 		assert.Equal(t, 1, len(pizzeria.trabajadores))
 	})
+
+	
 }
 
 func pizzeriaQueNecesita(t *testing.T, demanda Demanda) *Pizzeria {
@@ -285,3 +296,4 @@ func TestTurnosQueFaltanParaElContrato(t *testing.T) {
 		assert.Equal(t, map[string]int{}, porDebajo)
 	})
 }
+
