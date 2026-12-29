@@ -52,7 +52,7 @@ Tras ver estos datos, se puede ver que testing (367,5 ± 31,1 ms) ,goblin (374,5
 
 Al hacer pruebas, si un test falla, con goblin se queda bloqueado 5 segundos, al haber elegido la biblioteca alecthomas/assert, por lo que elijo entre GoConvey y testing.
 
-Estas son equivalentes en tiempo así que vale cualquiera de las dos, por lo que elijo GoConvey.
+Estas son equivalentes en tiempo, los diferencian unos milisegundos que no se notan al trabajar, así que vale cualquiera de las dos, por lo que elijo GoConvey.
 
 ![Hyperfine con test fallido](../img/Objetivo-4/framework-test-fail.png)
 
