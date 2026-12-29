@@ -143,8 +143,3 @@ func ocupa(puesto Puesto, disponibles []Trabajador, ocupados map[string]Puesto, 
 	return false
 }
 
-type PuestoSinCubrir struct {
-	turno  Turno
-	puesto Puesto
-	faltan uint
-}
