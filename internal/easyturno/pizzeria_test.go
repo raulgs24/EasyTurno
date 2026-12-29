@@ -46,24 +46,28 @@ func nuevaPizzeria(t *testing.T) *Pizzeria {
 	return pizzeria
 }
 
-func TestDaDeAlta(t *testing.T) {
-	t.Run("a quien no sabe ocupar ningún puesto no se le da de alta", func(t *testing.T) {
-		pizzeria := nuevaPizzeria(t)
+func TestSinPuestosNoHayAlta(t *testing.T) {
+	convey.Convey("A quien no sabe ocupar ningún puesto no se le da de alta", t, func() {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1})
 
 		err := pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, nil)
 
 		assert.Equal[error](t, &TrabajadorInvalidoError{Nombre: "Daniel Pérez Ruiz", Motivo: MotivoSinPuestos}, err)
 		assert.Zero(t, pizzeria.trabajadores)
 	})
-	t.Run("a quien no tiene turnos de contrato no se le da de alta", func(t *testing.T) {
-		pizzeria := nuevaPizzeria(t)
+}
+
+func TestSinTurnosDeContratoNoHayAlta(t *testing.T) {
+	convey.Convey("A quien no tiene turnos de contrato no se le da de alta", t, func() {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1})
 
 		err := pizzeria.DaDeAlta("Daniel Pérez Ruiz", 0, []Puesto{PuestoCocinero})
 
 		assert.Equal[error](t, &TrabajadorInvalidoError{Nombre: "Daniel Pérez Ruiz", Motivo: MotivoSinTurnosContrato}, err)
 		assert.Zero(t, pizzeria.trabajadores)
 	})
-
+}
+func TestDaDeAlta(t *testing.T) {
 	t.Run("a la misma persona no se le da de alta dos veces", func(t *testing.T) {
 		pizzeria := nuevaPizzeria(t)
 		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
