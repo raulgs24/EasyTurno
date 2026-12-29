@@ -24,18 +24,16 @@ func TestSinLaGenteDeFinDeSemanaNoHayPizzeria(t *testing.T) {
 }
 
 func TestDemandaDe(t *testing.T) {
-	habitual := Demanda{PuestoCocinero: 3, PuestoHorno: 1, PuestoTelefono: 1, PuestoRepartidor: 4}
-	nocheFinDeSemana := Demanda{PuestoCocinero: 6, PuestoHorno: 1, PuestoTelefono: 2, PuestoRepartidor: 5}
-	pizzeria, err := NewPizzeria(habitual, nocheFinDeSemana)
-	assert.NoError(t, err)
+	convey.Convey("Solo hace falta más gente las noches de viernes, sábado y domingo", t, func() {
+		habitual := Demanda{PuestoCocinero: 3, PuestoHorno: 1, PuestoTelefono: 1, PuestoRepartidor: 4}
+		nocheFinDeSemana := Demanda{PuestoCocinero: 6, PuestoHorno: 1, PuestoTelefono: 2, PuestoRepartidor: 5}
 
-	t.Run("las noches de viernes, sábado y domingo hace falta más gente", func(t *testing.T) {
+		pizzeria, err := NewPizzeria(habitual, nocheFinDeSemana)
+
+		assert.NoError(t, err)
 		assert.Equal(t, nocheFinDeSemana, pizzeria.demandaDe(Turno{dia: Viernes, franja: FranjaNoche}))
 		assert.Equal(t, nocheFinDeSemana, pizzeria.demandaDe(Turno{dia: Sabado, franja: FranjaNoche}))
 		assert.Equal(t, nocheFinDeSemana, pizzeria.demandaDe(Turno{dia: Domingo, franja: FranjaNoche}))
-	})
-
-	t.Run("el jueves por la noche y el sábado por la mañana, la habitual", func(t *testing.T) {
 		assert.Equal(t, habitual, pizzeria.demandaDe(Turno{dia: Jueves, franja: FranjaNoche}))
 		assert.Equal(t, habitual, pizzeria.demandaDe(Turno{dia: Sabado, franja: FranjaManana}))
 	})
