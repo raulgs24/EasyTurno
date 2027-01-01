@@ -189,10 +189,23 @@ func TestPrimeroQuienMasTurnosDebe(t *testing.T) {
 	})
 }
 
+func TestQuienTieneTurnosDeSobraDejaUnoAQuienLeFalta(t *testing.T) {
+	convey.Convey("Si a Sara le sobra un turno y a Dani le falta, Dani releva a Sara", t, func() {
+		pizzeria, err := NewPizzeria(Demanda{PuestoCocinero: 1}, Demanda{PuestoHorno: 1})
+		assert.NoError(t, err)
+		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 3, []Puesto{PuestoCocinero, PuestoHorno}))
+		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 9, []Puesto{PuestoCocinero}))
+
+		_, _, porDebajo := pizzeria.Cuadrar(Ausencias{})
+
+		assert.Equal(t, map[string]int{}, porDebajo)
+	})
+}
+
 func TestQuienNoLlegaASuContrato(t *testing.T) {
 	convey.Convey("Dice quién no llega a su contrato y cuántos turnos le faltan", t, func() {
-		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoHorno: 1, PuestoRepartidor: 1})
-		assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 5, []Puesto{PuestoHorno}))
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoRepartidor: 1})
+		assert.NoError(t, pizzeria.DaDeAlta("Salvador Ortiz León", 5, []Puesto{PuestoRepartidor}))
 		assert.NoError(t, pizzeria.DaDeAltaExtra("Lucía Moreno Gil", 3, []Puesto{PuestoRepartidor}))
 
 		_, _, porDebajo := pizzeria.Cuadrar(Ausencias{"Lucía Moreno Gil": {{dia: Viernes, franja: FranjaNoche}}})

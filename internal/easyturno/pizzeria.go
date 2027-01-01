@@ -71,13 +71,8 @@ func (p *Pizzeria) tieneA(nombreCompleto string) bool {
 }
 
 func (p *Pizzeria) Cuadrar(ausencias Ausencias) (Cuadrante, []PuestoSinCubrir, map[string]int) {
-	cuadrante := make(Cuadrante)
-	var sinCubrir []PuestoSinCubrir
-	for _, turno := range turnosDeLaSemana() {
-		ocupados, vacios := p.cubre(turno, ausencias, cuadrante)
-		cuadrante[turno] = ocupados
-		sinCubrir = append(sinCubrir, vacios...)
-	}
+	cuadrante, sinCubrir := p.cubreLaSemana(ausencias)
+	p.completaContratos(ausencias, cuadrante)
 	return cuadrante, sinCubrir, p.porDebajoDelContrato(cuadrante)
 }
 
@@ -90,6 +85,47 @@ func (p *Pizzeria) porDebajoDelContrato(cuadrante Cuadrante) map[string]int {
 		}
 	}
 	return porDebajo
+}
+
+func (p *Pizzeria) completaContratos(ausencias Ausencias, cuadrante Cuadrante) {
+	for _, trabajador := range p.trabajadores {
+		for range cuadrante.turnosPendientes(trabajador) {
+			p.buscaRelevo(trabajador, ausencias, cuadrante)
+		}
+	}
+}
+
+func (p *Pizzeria) buscaRelevo(entra Trabajador, ausencias Ausencias, cuadrante Cuadrante) bool {
+	for _, turno := range turnosDeLaSemana() {
+		if cuadrante.trabaja(entra, turno) || !ausencias.puedeVenir(entra, turno) {
+			continue
+		}
+		if p.relevaEn(turno, entra, cuadrante) {
+			return true
+		}
+	}
+	return false
+}
+
+func (p *Pizzeria) relevaEn(turno Turno, entra Trabajador, cuadrante Cuadrante) bool {
+	for _, sale := range p.trabajadores {
+		if cuadrante.turnosPendientes(sale) < 0 && entra.sabeOcupar(cuadrante[turno][sale.nombreCompleto]) {
+			cuadrante.cambia(turno, sale, entra)
+			return true
+		}
+	}
+	return false
+}
+
+func (p *Pizzeria) cubreLaSemana(ausencias Ausencias) (Cuadrante, []PuestoSinCubrir) {
+	cuadrante := make(Cuadrante)
+	var sinCubrir []PuestoSinCubrir
+	for _, turno := range turnosDeLaSemana() {
+		ocupados, vacios := p.cubre(turno, ausencias, cuadrante)
+		cuadrante[turno] = ocupados
+		sinCubrir = append(sinCubrir, vacios...)
+	}
+	return cuadrante, sinCubrir
 }
 
 func (p *Pizzeria) cubre(turno Turno, ausencias Ausencias, cuadrante Cuadrante) (map[string]Puesto, []PuestoSinCubrir) {
