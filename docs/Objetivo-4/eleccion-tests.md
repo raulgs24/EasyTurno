@@ -36,7 +36,7 @@ Es lo que organiza los tests, decide como se escriben, como se agrupan y que se 
 ### Criterio
 
 El criterio principal consiste en el **tiempo que tarda cada framework en ejecutar el mismo test**, buscando el Framework que tarde menos.
-Es importante ya que los tests se van a ejecutar cada vez que se lance just test, cuanto menos tarde, más a menudo los puedo lanzar sin que estorben.
+Es importante ya que los tests se van a ejecutar cada vez que se lance just test, cuanto menos tarde, más a menudo los puedo lanzar sin que estorben. Para desempatar se tendrá en cuenta que no se quede bloqueado cuando falla un test. También se tendrá en cuenta que una regla no afecte a otra.
 
 ### Opciones
 Para que sea objetivo, se lanzará el mismo test en todos con una copia del proyecto por Framework y con hyperfine (todas con alecthomas/assert, para que solo cambie el Framework).
@@ -52,7 +52,7 @@ Tras ver estos datos, se puede ver que testing (367,5 ± 31,1 ms) ,goblin (374,5
 
 Al hacer pruebas, si un test falla, con goblin se queda bloqueado 5 segundos, al haber elegido la biblioteca alecthomas/assert, por lo que elijo entre GoConvey y testing.
 
-Estas son equivalentes en tiempo, los diferencian unos milisegundos que no se notan al trabajar, así que vale cualquiera de las dos, por lo que elijo GoConvey.
+Estas son equivalentes en tiempo, los diferencian unos milisegundos que no se notan al trabajar, con testing, lo que se prepara fuera lo comparten todas las reglas, en cambio GoConvey repite la preparación antes de cada regla, por lo que elijo GoConvey.
 
 ![Hyperfine con test fallido](../img/Objetivo-4/framework-test-fail.png)
 
