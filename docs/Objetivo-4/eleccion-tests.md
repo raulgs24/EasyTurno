@@ -61,7 +61,8 @@ Estas son equivalentes en tiempo, los diferencian unos milisegundos que no se no
 Es el programa que se ejecuta desde la terminal para que los tests se pongan en marcha, busca los tests del proyecto, los compila, lo ejecuta e informa del resultado.
 
 ### Criterio
-Al igual que en el resto de secciones, comprobaremos lo que tarda cada herramienta en lanzar todos los tests del proyecto y se optará por la que tenga un tiempo menor
+Al igual que en el resto de secciones, comprobaremos lo que tarda cada herramienta en lanzar todos los tests del proyecto y se optará por la que tenga un tiempo menor.
+Si empatan elijo la que me deje lanzar solo el test de una regla, ya que cuando cambio una regla o falla, solo quiero probar esa
 
 ### Opciones
 Como opciones tenemos [go test](https://pkg.go.dev/cmd/go#hdr-Test_packages) y [ginkgo](https://github.com/onsi/ginkgo)
@@ -70,4 +71,4 @@ Como opciones tenemos [go test](https://pkg.go.dev/cmd/go#hdr-Test_packages) y [
 ![Hyperfine con los tiempos de las herramientas](../img/Objetivo-4/tiempos-herrramientas.png)
 
 ### Elección
-Se puede observar como ginkgo y go test empatan en tiempo (272,6 ± 34,8 ms y 264,7 ± 29,4 ms) así que elijo go test porque lo que añade ginkgo está pensado para tests escritos en ginkgo, haciendo que ginkgo no aporte nada que go test no haga. Además, go test es lo que ya lanza just test
+Se puede observar como ginkgo y go test empatan en tiempo (272,6 ± 34,8 ms y 264,7 ± 29,4 ms) así que elijo go test porque me permite lanzar solo un test, Ginkgo también lo permite pero únicamente en tests escritos en Ginkgo, por lo que no me sirve.
