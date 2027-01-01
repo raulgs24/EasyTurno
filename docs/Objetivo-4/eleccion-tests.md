@@ -7,7 +7,7 @@ Las opciones las he buscado en la sección Testing de [awesome-go](https://githu
 Es un conjunto de funciones que comparan lo que devuelve mi código con lo que esperaba, si esto no coincide, marca el test como fallido y me indica un mensaje de fallo
 
 ### Criterios
-El criterio principal que se tomará en cuenta será el tiempo que tarda go test con un mismo test escrito con cada opción. Se elegirá la biblioteca que tarde menos midiendola con hyperfine. Se considerará que dos opciones empatan cuando las medias se solapan teniendo en cuenta la desviación.
+El criterio principal que se tomará en cuenta será el tiempo que tarda go test con un mismo test escrito con cada opción. Se elegirá la biblioteca que tarde menos midiendola con hyperfine. Se considerará que dos opciones empatan cuando las medias se solapan teniendo en cuenta la desviación. Si empatan, se elegirá al que avise al compilar si comparo tipos distintos y compare mapas sin tener que escribir un if
 
 ### Opciones
 
@@ -28,7 +28,7 @@ Tenemos empatadas la opción sin biblioteca, la biblioteca is y la biblioteca al
 
 ### Elección
 
-Tenemos tres opciones a elegir, optaré por alecthomas/assert ya que así cada comprobación no necesita un if y el assert de alecthomas/assert compara tipos en compilación, is lo hace en ejecución, haciendo que me diga exactamente donde falla y que tipos no encajan, en cambio con is, el error apareceria al lanzar el test.
+Tenemos tres opciones a elegir, optaré por alecthomas/assert ya que así cada comprobación no necesita un if (en sin biblioteca sí necesita) y el assert de alecthomas/assert compara tipos en compilación, is lo hace en ejecución, haciendo que me diga exactamente donde falla y que tipos no encajan, en cambio con is, el error apareceria al lanzar el test.
 
 ## Framework
 Es lo que organiza los tests, decide como se escriben, como se agrupan y que se ejecuta antes o después de cada uno.
