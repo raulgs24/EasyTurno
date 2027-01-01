@@ -39,47 +39,39 @@ func TestDemandaDe(t *testing.T) {
 	})
 }
 
-func TestSinPuestosNoHayAlta(t *testing.T) {
-	convey.Convey("A quien no sabe ocupar ningún puesto no se le da de alta", t, func() {
+func TestAltas(t *testing.T) {
+	convey.Convey("En una pizzería sin trabajadores", t, func() {
 		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1})
 
-		err := pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, nil)
+		convey.Convey("a quien no sabe ocupar ningún puesto no se le da de alta", func() {
+			err := pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, nil)
 
-		assert.Equal[error](t, &TrabajadorInvalidoError{Nombre: "Daniel Pérez Ruiz", Motivo: MotivoSinPuestos}, err)
-		assert.Zero(t, pizzeria.trabajadores)
-	})
-}
+			assert.Equal[error](t, &TrabajadorInvalidoError{Nombre: "Daniel Pérez Ruiz", Motivo: MotivoSinPuestos}, err)
+			assert.Zero(t, pizzeria.trabajadores)
+		})
 
-func TestSinTurnosDeContratoNoHayAlta(t *testing.T) {
-	convey.Convey("A quien no tiene turnos de contrato no se le da de alta", t, func() {
-		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1})
+		convey.Convey("a quien no tiene turnos de contrato no se le da de alta", func() {
+			err := pizzeria.DaDeAlta("Daniel Pérez Ruiz", 0, []Puesto{PuestoCocinero})
 
-		err := pizzeria.DaDeAlta("Daniel Pérez Ruiz", 0, []Puesto{PuestoCocinero})
+			assert.Equal[error](t, &TrabajadorInvalidoError{Nombre: "Daniel Pérez Ruiz", Motivo: MotivoSinTurnosContrato}, err)
+			assert.Zero(t, pizzeria.trabajadores)
+		})
 
-		assert.Equal[error](t, &TrabajadorInvalidoError{Nombre: "Daniel Pérez Ruiz", Motivo: MotivoSinTurnosContrato}, err)
-		assert.Zero(t, pizzeria.trabajadores)
-	})
-}
+		convey.Convey("cuando ya trabaja Daniel Pérez Ruiz", func() {
+			assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
 
-func TestNadieEntraDosVeces(t *testing.T) {
-	convey.Convey("A la misma persona no se le da de alta dos veces, tampoco como extra", t, func() {
-		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1})
-		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
+			convey.Convey("no se le da de alta otra vez, tampoco como extra", func() {
+				assert.IsError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 3, []Puesto{PuestoRepartidor}), ErrTrabajadorRepetido)
+				assert.IsError(t, pizzeria.DaDeAltaExtra("Daniel Pérez Ruiz", 3, []Puesto{PuestoCocinero}), ErrTrabajadorRepetido)
+				assert.Equal(t, 1, len(pizzeria.trabajadores))
+			})
 
-		assert.IsError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 3, []Puesto{PuestoRepartidor}), ErrTrabajadorRepetido)
-		assert.IsError(t, pizzeria.DaDeAltaExtra("Daniel Pérez Ruiz", 3, []Puesto{PuestoCocinero}), ErrTrabajadorRepetido)
-		assert.Equal(t, 1, len(pizzeria.trabajadores))
-	})
-}
+			convey.Convey("otro Daniel con distintos apellidos sí cabe", func() {
+				assert.NoError(t, pizzeria.DaDeAlta("Daniel Gómez Vega", 3, []Puesto{PuestoRepartidor}))
 
-func TestMismoNombreYDistintosApellidos(t *testing.T) {
-	convey.Convey("Dos personas con el mismo nombre y distintos apellidos sí caben", t, func() {
-		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1})
-
-		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 5, []Puesto{PuestoCocinero}))
-		assert.NoError(t, pizzeria.DaDeAlta("Daniel Gómez Vega", 3, []Puesto{PuestoRepartidor}))
-
-		assert.Equal(t, 2, len(pizzeria.trabajadores))
+				assert.Equal(t, 2, len(pizzeria.trabajadores))
+			})
+		})
 	})
 }
 
