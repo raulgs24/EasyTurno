@@ -28,7 +28,7 @@ Tenemos empatadas la opción sin biblioteca, la biblioteca is y la biblioteca al
 
 ### Elección
 
-Tenemos tres opciones a elegir, optaré por alecthomas/assert ya que así cada comprobación no necesita un if ) y el assert de alecthomas/assert compara tipos en compilación, is lo hace en ejecución, haciendo que me diga exactamente donde falla y que tipos no encajan, en cambio con is, el error apareceria al lanzar el test.
+Tenemos tres opciones a elegir, optaré por alecthomas/assert ya que así cada comprobación no necesita un if y el assert de alecthomas/assert compara tipos en compilación, is lo hace en ejecución, haciendo que me diga exactamente donde falla y que tipos no encajan, en cambio con is, el error apareceria al lanzar el test.
 
 ## Framework
 Es lo que organiza los tests, decide como se escriben, como se agrupan y que se ejecuta antes o después de cada uno.
