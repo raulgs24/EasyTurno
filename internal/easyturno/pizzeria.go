@@ -90,29 +90,35 @@ func (p *Pizzeria) porDebajoDelContrato(cuadrante Cuadrante) map[string]int {
 func (p *Pizzeria) completaContratos(ausencias Ausencias, cuadrante Cuadrante) {
 	for _, trabajador := range p.trabajadores {
 		for range cuadrante.turnosPendientes(trabajador) {
-			p.buscaRelevo(trabajador, ausencias, cuadrante)
+			p.buscaRelevo(trabajador, ausencias, cuadrante, make(map[relevo]bool))
 		}
 	}
 }
 
-func (p *Pizzeria) buscaRelevo(entra Trabajador, ausencias Ausencias, cuadrante Cuadrante) bool {
+func (p *Pizzeria) buscaRelevo(entra Trabajador, ausencias Ausencias, cuadrante Cuadrante, yaProbados map[relevo]bool) bool {
 	for _, turno := range turnosDeLaSemana() {
 		if cuadrante.trabaja(entra, turno) || !ausencias.puedeVenir(entra, turno) {
 			continue
 		}
-		if p.relevaEn(turno, entra, cuadrante) {
+		if p.relevaEn(turno, entra, ausencias, cuadrante, yaProbados) {
 			return true
 		}
 	}
 	return false
 }
 
-func (p *Pizzeria) relevaEn(turno Turno, entra Trabajador, cuadrante Cuadrante) bool {
+func (p *Pizzeria) relevaEn(turno Turno, entra Trabajador, ausencias Ausencias, cuadrante Cuadrante, yaProbados map[relevo]bool) bool {
 	for _, sale := range p.trabajadores {
-		if cuadrante.turnosPendientes(sale) < 0 && entra.sabeOcupar(cuadrante[turno][sale.nombreCompleto]) {
-			cuadrante.cambia(turno, sale, entra)
+		intento := relevo{turno: turno, sale: sale.nombreCompleto}
+		if yaProbados[intento] || !entra.sabeOcupar(cuadrante[turno][sale.nombreCompleto]) {
+			continue
+		}
+		yaProbados[intento] = true
+		cuadrante.cambia(turno, sale, entra)
+		if cuadrante.turnosPendientes(sale) <= 0 || p.buscaRelevo(sale, ausencias, cuadrante, yaProbados) {
 			return true
 		}
+		cuadrante.cambia(turno, entra, sale)
 	}
 	return false
 }

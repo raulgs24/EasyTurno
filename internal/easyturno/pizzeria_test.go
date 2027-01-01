@@ -202,6 +202,33 @@ func TestQuienTieneTurnosDeSobraDejaUnoAQuienLeFalta(t *testing.T) {
 	})
 }
 
+func TestElRelevoPuedePasarPorOtraPersona(t *testing.T) {
+	convey.Convey("Dani releva a Sara en cocina y Sara releva a Yeni en el horno", t, func() {
+		pizzeria, err := NewPizzeria(Demanda{PuestoCocinero: 1}, Demanda{PuestoHorno: 1})
+		assert.NoError(t, err)
+		assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 2, []Puesto{PuestoHorno}))
+		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 6, []Puesto{PuestoCocinero, PuestoHorno}))
+		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 4, []Puesto{PuestoCocinero}))
+
+		_, _, porDebajo := pizzeria.Cuadrar(Ausencias{})
+
+		assert.Equal(t, map[string]int{}, porDebajo)
+	})
+}
+
+func TestSinTurnosParaTodosFaltaLoMinimo(t *testing.T) {
+	convey.Convey("Con 25 turnos de contrato y 24 plazas, solo falta uno", t, func() {
+		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 2})
+		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 9, []Puesto{PuestoCocinero}))
+		assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 8, []Puesto{PuestoCocinero}))
+		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 8, []Puesto{PuestoCocinero}))
+
+		_, _, porDebajo := pizzeria.Cuadrar(Ausencias{})
+
+		assert.Equal(t, map[string]int{"Daniel Pérez Ruiz": 1}, porDebajo)
+	})
+}
+
 func TestQuienNoLlegaASuContrato(t *testing.T) {
 	convey.Convey("Dice quién no llega a su contrato y cuántos turnos le faltan", t, func() {
 		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoRepartidor: 1})

@@ -27,6 +27,11 @@ func (c Cuadrante) ordenaPorTurnosPendientes(trabajadores []Trabajador) {
 	})
 }
 
+type relevo struct {
+	turno Turno
+	sale  string
+}
+
 func (c Cuadrante) trabaja(trabajador Trabajador, turno Turno) bool {
 	_, trabaja := c[turno][trabajador.nombreCompleto]
 	return trabaja
