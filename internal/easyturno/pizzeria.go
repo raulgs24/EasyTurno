@@ -120,7 +120,7 @@ func cubrePlazas(puesto Puesto, plazas uint, disponibles []Trabajador, ocupados 
 func (p *Pizzeria) disponibles(turno Turno, ausencias Ausencias) []Trabajador {
 	var disponibles []Trabajador
 	for _, trabajador := range p.trabajadores {
-		if trabajador.puedeTrabajar(turno) && !ausencias.falta(trabajador.nombreCompleto, turno) {
+		if ausencias.puedeVenir(trabajador, turno) {
 			disponibles = append(disponibles, trabajador)
 		}
 	}
