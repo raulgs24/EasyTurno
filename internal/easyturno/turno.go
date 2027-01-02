@@ -21,8 +21,8 @@ const (
 )
 
 type Turno struct {
-	dia    Dia
-	franja Franja
+	Dia    Dia
+	Franja Franja
 }
 
 var diasDeLaSemana = []Dia{Lunes, Miercoles, Jueves, Viernes, Sabado, Domingo}
@@ -35,12 +35,12 @@ func turnosDeLaSemana() []Turno {
 	turnos := make([]Turno, 0, len(diasDeLaSemana)*len(franjasDelDia))
 	for _, dia := range diasDeLaSemana {
 		for _, franja := range franjasDelDia {
-			turnos = append(turnos, Turno{dia: dia, franja: franja})
+			turnos = append(turnos, Turno{Dia: dia, Franja: franja})
 		}
 	}
 	return turnos
 }
 
 func (t Turno) esNocheDeFinDeSemana() bool {
-	return t.franja == FranjaNoche && slices.Contains(diasDeFinDeSemana, t.dia)
+	return t.Franja == FranjaNoche && slices.Contains(diasDeFinDeSemana, t.Dia)
 }
