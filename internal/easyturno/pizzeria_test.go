@@ -164,7 +164,7 @@ func TestPuestosSinCubrir(t *testing.T) {
 
 		_, sinCubrir, _ := pizzeria.Cuadrar(Ausencias{"Sara Vega Luna": {domingoNoche}})
 
-		assert.Equal(t, []PuestoSinCubrir{{turno: domingoNoche, puesto: PuestoTelefono, faltan: 1}}, sinCubrir)
+		assert.Equal(t, []PuestoSinCubrir{{Turno: domingoNoche, Puesto: PuestoTelefono, Faltan: 1}}, sinCubrir)
 	})
 }
 

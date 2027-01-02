@@ -143,7 +143,7 @@ func (p *Pizzeria) cubre(turno Turno, ausencias Ausencias, cuadrante Cuadrante) 
 	for _, puesto := range puestosDelLocal {
 		faltan := cubrePlazas(puesto, demanda[puesto], disponibles, ocupados)
 		if faltan > 0 {
-			vacios = append(vacios, PuestoSinCubrir{turno: turno, puesto: puesto, faltan: faltan})
+			vacios = append(vacios, PuestoSinCubrir{Turno: turno, Puesto: puesto, Faltan: faltan})
 		}
 	}
 	return ocupados, vacios
