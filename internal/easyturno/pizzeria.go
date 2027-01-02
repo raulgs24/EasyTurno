@@ -160,13 +160,9 @@ func cubrePlazas(puesto Puesto, plazas uint, disponibles []Trabajador, ocupados 
 }
 
 func (p *Pizzeria) disponibles(turno Turno, ausencias Ausencias) []Trabajador {
-	var disponibles []Trabajador
-	for _, trabajador := range p.trabajadores {
-		if ausencias.puedeVenir(trabajador, turno) {
-			disponibles = append(disponibles, trabajador)
-		}
-	}
-	return disponibles
+	return slices.DeleteFunc(slices.Clone(p.trabajadores), func(trabajador Trabajador) bool {
+		return !ausencias.puedeVenir(trabajador, turno)
+	})
 }
 
 func ocupa(puesto Puesto, disponibles []Trabajador, ocupados map[string]Puesto, yaProbados map[string]bool) bool {
