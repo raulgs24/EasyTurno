@@ -39,7 +39,6 @@ export PATH="$HOME/.local/bin:$PATH"
 * [Perfiles de usuario](docs/Objetivo-1/perfiles_usuario.md)
 * [User Journeys](docs/Objetivo-1/user-journeys.md)
 * [Historias de usuario](docs/Objetivo-1/historias-usuario.md)
-* [Milestones](docs/Objetivo-1/milestones.md)
 * [Elección del gestor de dependencias y tareas](docs/Objetivo-3/eleccion-gestores.md)
 * [Elección de las herramientas de test](docs/Objetivo-4/eleccion-tests.md)
 
