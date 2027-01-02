@@ -82,18 +82,6 @@ func pizzeriaQueNecesita(t *testing.T, demanda Demanda) *Pizzeria {
 	return pizzeria
 }
 
-func TestLosExtrasSoloTrabajanNochesDeFinDeSemana(t *testing.T) {
-	convey.Convey("A un extra lo pone el viernes por la noche, pero no el lunes por la mañana", t, func() {
-		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoRepartidor: 1})
-		assert.NoError(t, pizzeria.DaDeAltaExtra("Lucía Moreno Gil", 3, []Puesto{PuestoRepartidor}))
-
-		cuadrante, _, _ := pizzeria.Cuadrar(Ausencias{})
-
-		assert.Equal(t, map[string]Puesto{"Lucía Moreno Gil": PuestoRepartidor}, cuadrante[Turno{Dia: Viernes, Franja: FranjaNoche}])
-		assert.Equal(t, map[string]Puesto{}, cuadrante[Turno{Dia: Lunes, Franja: FranjaManana}])
-	})
-}
-
 func TestQuienFaltaUnTurnoPuedeVenirAlSiguiente(t *testing.T) {
 	convey.Convey("Quien falta el lunes por la mañana solo falta ese turno", t, func() {
 		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 1})
@@ -167,33 +155,6 @@ func TestPuestosSinCubrir(t *testing.T) {
 	})
 }
 
-func TestQuienTieneTurnosDeSobraDejaUnoAQuienLeFalta(t *testing.T) {
-	convey.Convey("Si a Sara le sobra un turno y a Dani le falta, Dani releva a Sara", t, func() {
-		pizzeria, err := NewPizzeria(Demanda{PuestoCocinero: 1}, Demanda{PuestoHorno: 1})
-		assert.NoError(t, err)
-		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 3, []Puesto{PuestoCocinero, PuestoHorno}))
-		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 9, []Puesto{PuestoCocinero}))
-
-		_, _, porDebajo := pizzeria.Cuadrar(Ausencias{})
-
-		assert.Equal(t, map[string]int{}, porDebajo)
-	})
-}
-
-func TestElRelevoPuedePasarPorOtraPersona(t *testing.T) {
-	convey.Convey("Dani releva a Sara en cocina y Sara releva a Yeni en el horno", t, func() {
-		pizzeria, err := NewPizzeria(Demanda{PuestoCocinero: 1}, Demanda{PuestoHorno: 1})
-		assert.NoError(t, err)
-		assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 2, []Puesto{PuestoHorno}))
-		assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 6, []Puesto{PuestoCocinero, PuestoHorno}))
-		assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 4, []Puesto{PuestoCocinero}))
-
-		_, _, porDebajo := pizzeria.Cuadrar(Ausencias{})
-
-		assert.Equal(t, map[string]int{}, porDebajo)
-	})
-}
-
 func TestSinTurnosParaTodosFaltaLoMinimo(t *testing.T) {
 	convey.Convey("Con 25 turnos de contrato y 24 plazas, solo falta uno", t, func() {
 		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoCocinero: 2})
@@ -207,14 +168,52 @@ func TestSinTurnosParaTodosFaltaLoMinimo(t *testing.T) {
 	})
 }
 
-func TestQuienNoLlegaASuContrato(t *testing.T) {
-	convey.Convey("Dice quién no llega a su contrato y cuántos turnos le faltan", t, func() {
+func TestExtras(t *testing.T) {
+	viernesNoche := Turno{Dia: Viernes, Franja: FranjaNoche}
+
+	convey.Convey("Con Lucía de extra y un puesto de repartidor", t, func() {
 		pizzeria := pizzeriaQueNecesita(t, Demanda{PuestoRepartidor: 1})
-		assert.NoError(t, pizzeria.DaDeAlta("Salvador Ortiz León", 5, []Puesto{PuestoRepartidor}))
 		assert.NoError(t, pizzeria.DaDeAltaExtra("Lucía Moreno Gil", 3, []Puesto{PuestoRepartidor}))
 
-		_, _, porDebajo := pizzeria.Cuadrar(Ausencias{"Lucía Moreno Gil": {{Dia: Viernes, Franja: FranjaNoche}}})
+		convey.Convey("va el viernes por la noche, pero no el lunes por la mañana", func() {
+			cuadrante, _, _ := pizzeria.Cuadrar(Ausencias{})
 
-		assert.Equal(t, map[string]int{"Lucía Moreno Gil": 1}, porDebajo)
+			assert.Equal(t, map[string]Puesto{"Lucía Moreno Gil": PuestoRepartidor}, cuadrante[viernesNoche])
+			assert.Equal(t, map[string]Puesto{}, cuadrante[Turno{Dia: Lunes, Franja: FranjaManana}])
+		})
+
+		convey.Convey("si falta el viernes, le queda un turno para llegar a su contrato", func() {
+			assert.NoError(t, pizzeria.DaDeAlta("Salvador Ortiz León", 5, []Puesto{PuestoRepartidor}))
+
+			_, _, porDebajo := pizzeria.Cuadrar(Ausencias{"Lucía Moreno Gil": {viernesNoche}})
+
+			assert.Equal(t, map[string]int{"Lucía Moreno Gil": 1}, porDebajo)
+		})
+	})
+}
+
+func TestRelevos(t *testing.T) {
+	convey.Convey("Con un puesto de cocina, que las noches de fin de semana es de horno", t, func() {
+		pizzeria, err := NewPizzeria(Demanda{PuestoCocinero: 1}, Demanda{PuestoHorno: 1})
+		assert.NoError(t, err)
+
+		convey.Convey("si a Sara le sobra un turno y a Dani le falta, Dani releva a Sara", func() {
+			assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 3, []Puesto{PuestoCocinero, PuestoHorno}))
+			assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 9, []Puesto{PuestoCocinero}))
+
+			_, _, porDebajo := pizzeria.Cuadrar(Ausencias{})
+
+			assert.Equal(t, map[string]int{}, porDebajo)
+		})
+
+		convey.Convey("si le sobra a Yeni, Dani releva a Sara en cocina y Sara a Yeni en el horno", func() {
+			assert.NoError(t, pizzeria.DaDeAlta("Yeni Castro Mora", 2, []Puesto{PuestoHorno}))
+			assert.NoError(t, pizzeria.DaDeAlta("Sara Vega Luna", 6, []Puesto{PuestoCocinero, PuestoHorno}))
+			assert.NoError(t, pizzeria.DaDeAlta("Daniel Pérez Ruiz", 4, []Puesto{PuestoCocinero}))
+
+			_, _, porDebajo := pizzeria.Cuadrar(Ausencias{})
+
+			assert.Equal(t, map[string]int{}, porDebajo)
+		})
 	})
 }
