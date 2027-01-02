@@ -7,7 +7,7 @@ Las opciones las he buscado en la sección Testing de [awesome-go](https://githu
 Es un conjunto de funciones que comparan lo que devuelve mi código con lo que esperaba, si esto no coincide, marca el test como fallido y me indica un mensaje de fallo
 
 ### Criterios
-El criterio principal que se tomará en cuenta será el tiempo que tarda go test con un mismo test escrito con cada opción. Se elegirá la biblioteca que tarde menos midiendola con hyperfine. Se considerará que dos opciones empatan cuando las medias se solapan teniendo en cuenta la desviación. Si empatan, se elegirá al que avise al compilar si comparo tipos distintos y compare mapas sin tener que escribir un if
+Un criterio que se tomará en cuenta será el tiempo que tarda go test con un mismo test escrito con cada opción. Se elegirá la biblioteca que tarde menos midiendola con hyperfine. Se considerará que dos opciones empatan cuando las medias se solapan teniendo en cuenta la desviación. Se elegirá también al que avise al compilar si comparo tipos distintos y compare mapas sin tener que escribir un if, esto es necesario porque, por ejemplo, Cuadrar devuelve mapas y casi todos mis tests lo comparan
 
 ### Opciones
 
@@ -35,8 +35,8 @@ Es lo que organiza los tests, decide como se escriben, como se agrupan y que se 
 
 ### Criterio
 
-El criterio principal consiste en el **tiempo que tarda cada framework en ejecutar el mismo test**, buscando el Framework que tarde menos.
-Es importante ya que los tests se van a ejecutar cada vez que se lance just test, cuanto menos tarde, más a menudo los puedo lanzar sin que estorben. Para desempatar se tendrá en cuenta que no se quede bloqueado cuando falla un test. También se tendrá en cuenta que una regla no afecte a otra.
+Un criterio consiste en el **tiempo que tarda cada framework en ejecutar el mismo test**, buscando el Framework que tarde menos.
+Es importante ya que los tests se van a ejecutar cada vez que se lance just test, cuanto menos tarde, más a menudo los puedo lanzar sin que estorben. También se tendrá en cuenta que no se quede bloqueado cuando falla un test y  que una regla no afecte a otra.
 
 ### Opciones
 Para que sea objetivo, se lanzará el mismo test en todos con una copia del proyecto por Framework y con hyperfine (todas con alecthomas/assert, para que solo cambie el Framework).
@@ -62,7 +62,7 @@ Es el programa que se ejecuta desde la terminal para que los tests se pongan en 
 
 ### Criterio
 Al igual que en el resto de secciones, comprobaremos lo que tarda cada herramienta en lanzar todos los tests del proyecto y se optará por la que tenga un tiempo menor.
-Si empatan elijo la que me deje lanzar solo el test de una regla, ya que cuando cambio una regla o falla, solo quiero probar esa
+También se optará por la que me deje lanzar solo el test de una regla, ya que cuando cambio una regla o falla, solo quiero probar esa.
 
 ### Opciones
 Como opciones tenemos [go test](https://pkg.go.dev/cmd/go#hdr-Test_packages) y [ginkgo](https://github.com/onsi/ginkgo)
