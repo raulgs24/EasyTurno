@@ -1,5 +1,6 @@
 lenguaje: go
-entidad: internal/easyturno/cuadrante.go
+entidad: internal/easyturno/pizzeria.go
 automatizar:
   fichero: justfile
   orden: just
+test: internal/easyturno/pizzeria_test.go

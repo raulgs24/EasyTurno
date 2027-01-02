@@ -1,15 +1,46 @@
 package easyturno
 
-import "time"
+import "slices"
+
+type Dia string
+
+const (
+	Lunes     Dia = "Lunes"
+	Miercoles Dia = "Miércoles"
+	Jueves    Dia = "Jueves"
+	Viernes   Dia = "Viernes"
+	Sabado    Dia = "Sábado"
+	Domingo   Dia = "Domingo"
+)
 
 type Franja string
 
 const (
-	FranjaDia   Franja = "Dia"
-	FranjaNoche Franja = "Noche"
+	FranjaManana Franja = "Mañana"
+	FranjaNoche  Franja = "Noche"
 )
 
 type Turno struct {
-	dia    time.Weekday
-	franja Franja
+	Dia    Dia
+	Franja Franja
+}
+
+var diasDeLaSemana = []Dia{Lunes, Miercoles, Jueves, Viernes, Sabado, Domingo}
+
+var diasDeFinDeSemana = []Dia{Viernes, Sabado, Domingo}
+
+var franjasDelDia = []Franja{FranjaManana, FranjaNoche}
+
+func turnosDeLaSemana() []Turno {
+	turnos := make([]Turno, 0, len(diasDeLaSemana)*len(franjasDelDia))
+	for _, dia := range diasDeLaSemana {
+		for _, franja := range franjasDelDia {
+			turnos = append(turnos, Turno{Dia: dia, Franja: franja})
+		}
+	}
+	return turnos
+}
+
+func (t Turno) esNocheDeFinDeSemana() bool {
+	return t.Franja == FranjaNoche && slices.Contains(diasDeFinDeSemana, t.Dia)
 }

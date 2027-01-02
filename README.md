@@ -30,7 +30,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
     * `just install` Descarga módulos declarados en el `go.mod`
     * `just check` Comprueba que el código de internal/easyturno compila.
-
+    * `just test` Ejecuta los tests de internal/easyturno.
 
 *Nota: La configuración del entorno y despliegue se documentará en ficheros independientes.*
 [Documentación](./docs)
@@ -39,8 +39,8 @@ export PATH="$HOME/.local/bin:$PATH"
 * [Perfiles de usuario](docs/Objetivo-1/perfiles_usuario.md)
 * [User Journeys](docs/Objetivo-1/user-journeys.md)
 * [Historias de usuario](docs/Objetivo-1/historias-usuario.md)
-* [Milestones](docs/Objetivo-1/milestones.md)
 * [Elección del gestor de dependencias y tareas](docs/Objetivo-3/eleccion-gestores.md)
+* [Elección de las herramientas de test](docs/Objetivo-4/eleccion-tests.md)
 
 
 ![Fotografía de la tarjeta de rol](./docs/img/tarjeta.jpeg)

@@ -8,3 +8,11 @@ const (
 	PuestoHorno      Puesto = "Horno"
 	PuestoTelefono   Puesto = "Telefono"
 )
+
+var puestosDelLocal = []Puesto{PuestoCocinero, PuestoRepartidor, PuestoHorno, PuestoTelefono}
+
+type PuestoSinCubrir struct {
+	Turno  Turno
+	Puesto Puesto
+	Faltan uint
+}
